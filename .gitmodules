@@ -1,0 +1,3 @@
+[submodule "clean_code/clean_code/clean-code-s1e1"]
+	path = clean_code/clean_code/clean-code-s1e1
+	url = https://github.com/tatiankaba/clean-code-s1e1.git
