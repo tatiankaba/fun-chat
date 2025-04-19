@@ -1,0 +1,45 @@
+.form {
+    display: flex;
+    justify-content: center;
+    width: 400px;
+    position: ab;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    padding: 20px;
+}
+
+.form-field {
+    width: 70%;
+    margin-top: 10px;
+}
+
+.form-label {
+    text-align: right;
+    width: 30%;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.form-group {
+    display: flex;
+    align-items: center;
+    width: 80%;
+    gap: 10px;
+}
+
+.submit-btn {
+    text-transform: uppercase;
+    font-size: 14px;
+    padding: 5px;
+    width: 80%;
+    cursor: pointer;
+}
+
+.error-field {
+    color: red;
+    font-size: 12px;
+    width: 80%;
+    height: 10px;
+    padding: 2px;
+}
