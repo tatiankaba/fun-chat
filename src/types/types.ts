@@ -8,8 +8,25 @@ export enum ServerEventType {
     ERROR = 'ERROR',
 }
 
+export type Payload = {
+    user: {
+        login: string;
+        isLogined: boolean;
+    };
+};
+
 export interface Message<Payload> {
     id: string | null;
     type: ServerEventType;
     payload: Payload;
+}
+
+export interface ErrorMessage<ErrorPayload> {
+    id: string | null;
+    type: ServerEventType;
+    payload: ErrorPayload;
+}
+
+export interface ErrorPayload {
+    error: string;
 }

@@ -1,24 +1,40 @@
-import type { Message } from '../types/types';
-import generateUUID from '../utils/generate.id';
+import type { ErrorMessage, Message, ErrorPayload } from '../types/types';
+import generateUUID from '../utils/generate-id';
 import { ServerEventType } from '../types/types';
+import type { Payload } from '../types/types';
 
 export default class Socket {
     #socket: WebSocket;
-    constructor(login: string, password: string) {
+    constructor() {
         const endpoint = 'ws://localhost:4000/';
         this.#socket = new WebSocket(endpoint);
-        this.#socket.onopen = (): void => {
-            console.log('Соединение установлено');
-        };
-        this.#socket.onmessage = (event: MessageEvent): void => {
-            const data = JSON.parse(event.data);
-            if (data.type === ServerEventType.USER_LOGIN && data.payload.user.isLogined === true) {
-                console.log('вход выполнен');
-            }
-        };
-        this.#socket.onerror = (event): void => {
-            console.log(event);
-        };
+    }
+
+    public connect(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            this.#socket.onopen = (): void => {
+                console.log('Соединение установлено');
+                resolve();
+            };
+            this.#socket.onerror = (event): void => {
+                console.error('Ошибка соединения:', event);
+                reject(event);
+            };
+        });
+    }
+
+    public waitForMessage(): Promise<Message<Payload> | ErrorMessage<ErrorPayload>> {
+        return new Promise((resolve, reject) => {
+            this.#socket.onmessage = (event: MessageEvent): void => {
+                const data = JSON.parse(event.data);
+
+                if (data.type === ServerEventType.USER_LOGIN && data.payload.user) {
+                    resolve(data);
+                } else if (data.type === ServerEventType.ERROR && data.payload.error) {
+                    reject(data);
+                }
+            };
+        });
     }
 
     public createUser(login: string, password: string): void {
@@ -35,11 +51,18 @@ export default class Socket {
         };
         if (this.isSocketOpen()) {
             const data = JSON.stringify(message);
+            console.log(data);
             this.#socket.send(data);
         }
     }
 
     public isSocketOpen(): boolean {
         return this.#socket.readyState === WebSocket.OPEN;
+    }
+
+    public close(): void {
+        this.#socket.onclose = (): void => {
+            console.log('close');
+        };
     }
 }

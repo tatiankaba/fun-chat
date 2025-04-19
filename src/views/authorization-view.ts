@@ -1,5 +1,6 @@
 import Form from '../components/form';
 import View from '../core/view';
+import Socket from '../socket/websocket';
 import './authorization.css';
 
 const cssStyles = {
@@ -8,6 +9,7 @@ const cssStyles = {
 };
 export default class AuthorizationView extends View {
     #form: Form;
+
     constructor() {
         super();
         this.#form = new Form();

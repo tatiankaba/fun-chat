@@ -4,11 +4,10 @@
     "description": "Fun with promises",
     "main": "index.js",
     "scripts": {
-        "json-server": "node index.js",
         "test": "echo \"Error: no test specified\" && exit 1",
         "build": "webpack",
         "start": "concurrently \"npm run server\" \"npm run dev\"",
-        "server": "json-server --watch db.json --port 3000",
+        "server": "cd fun-chat-server && npm  run start",
         "dev": "webpack serve --config webpack.config.js",
         "lint": "eslint 'src/**/*.{js,ts,tsx}'",
         "lint:fix": "eslint --fix 'src/**/*.{js,ts,tsx}'",

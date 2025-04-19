@@ -34,7 +34,9 @@ const baseConfig = {
         assetModuleFilename: 'assets/[name][ext]',
     },
     plugins: [
-        new DotenvWebpackPlugin(),
+        new DotenvWebpackPlugin({
+            path: './fun-chat-server/.env',
+        }),
         new HtmlWebpackPlugin({
             template: path.resolve(__dirname, './src/index.html'),
             filename: 'index.html',
