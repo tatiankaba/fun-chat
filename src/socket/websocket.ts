@@ -61,8 +61,6 @@ export default class Socket {
     }
 
     public close(): void {
-        this.#socket.onclose = (): void => {
-            console.log('close');
-        };
+        this.#socket.close(1000, 'the user logged out');
     }
 }

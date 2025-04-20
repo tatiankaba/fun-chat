@@ -1,3 +1,4 @@
 import AuthorizationView from './views/authorization-view';
+import { router } from './utils/router';
 
-document.body.append(new AuthorizationView().getElement());
+router.navigate('/login');

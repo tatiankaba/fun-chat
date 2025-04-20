@@ -19,7 +19,6 @@ export default class InformationView extends View {
         backButton.addEventListener('click', () => {
             console.log('back button was clicked');
         });
-
         this.getElement().append(informationBlock, backButton);
     }
 }

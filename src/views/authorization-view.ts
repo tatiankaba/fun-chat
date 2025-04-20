@@ -21,5 +21,6 @@ export default class AuthorizationView extends View {
         wrapper.append(this.#form.getElement());
         main.append(wrapper);
         this.getElement().append(main);
+        document.body.append(this.getElement());
     }
 }
