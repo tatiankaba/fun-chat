@@ -9,11 +9,11 @@ export default function render(page: string): void {
             new InformationView();
             break;
         }
-        case '/main': {
+        case '/chat': {
             console.log('chat view opened');
             break;
         }
-        case '/chat': {
+        case '/login': {
             new AuthorizationView();
             break;
         }

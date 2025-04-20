@@ -14,7 +14,7 @@ class Router {
     }
 
     public handleRouteChange(): void {
-        const path = window.location.pathname;
+        const path = window.location.hash.slice(1);
         render(path);
     }
 }
