@@ -8,6 +8,11 @@ export enum ServerEventType {
     ERROR = 'ERROR',
 }
 
+export type SessionData = {
+    id: string;
+    login: string;
+};
+
 export type Payload = {
     user: {
         login: string;

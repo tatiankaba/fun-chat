@@ -1,6 +1,8 @@
 import Socket from '../socket/websocket';
 import './form.css';
 import { ErrorMessage, ErrorPayload, ServerEventType } from '../types/types';
+import saveToSessionStorage from '../utils/save-to-session-store';
+import { router } from '../utils/router';
 
 const cssStyles = {
     BUTTON: 'btn',
@@ -69,7 +71,14 @@ export default class Form {
                 await socket
                     .waitForMessage()
                     .then((data) => {
-                        if (data.type === ServerEventType.USER_LOGIN) {
+                        if (data.type === ServerEventType.USER_LOGIN && 'user' in data.payload && data.id !== null) {
+                            const user = {
+                                id: data.id,
+                                login: data.payload.user.login,
+                            };
+
+                            saveToSessionStorage(user);
+                            router.navigate('#/chat');
                             console.log('Успешный вход');
                         }
                     })

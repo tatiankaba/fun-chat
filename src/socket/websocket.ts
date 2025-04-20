@@ -40,12 +40,12 @@ export default class Socket {
     public createUser(login: string, password: string): void {
         const id: string = generateUUID();
         const message: Message<object> = {
-            id: id,
+            id,
             type: ServerEventType.USER_LOGIN,
             payload: {
                 user: {
-                    login: login,
-                    password: password,
+                    login,
+                    password,
                 },
             },
         };
@@ -60,7 +60,7 @@ export default class Socket {
         return this.#socket.readyState === WebSocket.OPEN;
     }
 
-    public close(): void {
+    public disconnect(): void {
         this.#socket.close(1000, 'the user logged out');
     }
 }

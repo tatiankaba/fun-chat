@@ -1,4 +1,5 @@
 import render from './render-ui';
+import isAuthorized from './is-authorized';
 
 class Router {
     constructor() {
@@ -7,14 +8,20 @@ class Router {
     }
 
     public navigate(path: string): void {
-        //здесь пишем авторизован или нет ша path === /login isAuthorized   history.pushState(null, null, location.href);
-        //если нет то переходим на логин и также с main
         history.pushState({}, '', path);
         this.handleRouteChange();
     }
 
     public handleRouteChange(): void {
-        const path = window.location.hash.slice(1);
+        let path = window.location.hash.slice(1);
+        if (path === '/login' && isAuthorized()) {
+            history.pushState({}, '', '#/chat');
+            path = window.location.hash.slice(1);
+        }
+        if (path === '/chat' && !isAuthorized()) {
+            history.pushState({}, '', '#/login');
+            path = window.location.hash.slice(1);
+        }
         render(path);
     }
 }

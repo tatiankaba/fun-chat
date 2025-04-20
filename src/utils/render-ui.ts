@@ -1,6 +1,7 @@
 import InformationView from '../views/information-view';
 import clearWorkSpace from './clear-workspace';
 import AuthorizationView from '../views/authorization-view';
+import ChatView from '../views/chat-view';
 
 export default function render(page: string): void {
     clearWorkSpace();
@@ -10,7 +11,7 @@ export default function render(page: string): void {
             break;
         }
         case '/chat': {
-            console.log('chat view opened');
+            new ChatView();
             break;
         }
         case '/login': {
