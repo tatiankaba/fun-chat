@@ -1,9 +1,8 @@
-import type { Message, ErrorPayload, AuthorizationResponse, PayloadResponse } from '../types/types';
+import type { Message, ErrorPayload, AuthorizationResponse, PayloadResponse, Payload } from '../types/types';
 import { ServerEventType } from '../types/types';
 import type { PayloadRequest } from '../types/types';
 import delay from '../utils/delay';
 import { ee } from '../index';
-import { error } from '../../node_modules/ajv/dist/vocabularies/applicator/dependencies';
 
 export default class Socket {
     private socket: WebSocket | null = null;
@@ -24,7 +23,7 @@ export default class Socket {
                 this.setMethodsToSocket();
                 return;
             } catch {
-                console.warn(`Попытка подключения №${this.attempt} не удалась`);
+                console.warn(`Attempt to connect №${this.attempt} failed`);
                 await delay(1000);
             }
         }
@@ -49,10 +48,10 @@ export default class Socket {
     }
 
     private handleClose(event: CloseEvent): void {
-        console.log('Соединение закрыто');
-        console.log('Код закрытия:', event.code);
-        console.log('Причина:', event.reason);
-        console.log('Чистое закрытие?:', event.wasClean);
+        console.log('Connection is closed');
+        console.log('Code:', event.code);
+        console.log('Reason:', event.reason);
+        console.log('The close is clean:', event.wasClean);
         this.socket = null;
     }
 
@@ -60,7 +59,7 @@ export default class Socket {
         return this.socket?.readyState === WebSocket.OPEN;
     }
 
-    public disconnect(): void {
+    public async disconnect(): Promise<void> {
         if (this.socket && this.socket.readyState !== WebSocket.CLOSED) {
             this.socket.close(1000, 'the user logged out');
         }
@@ -110,7 +109,15 @@ export default class Socket {
     }
 
     public async handleMessage(event: MessageEvent<string>): Promise<void> {
-        const data = JSON.parse(event.data);
-        ee.emit(data.type, data);
+        try {
+            const data: Message<keyof Payload> = JSON.parse(event.data);
+            if ('type' in data) {
+                ee.emit(data.type, data);
+            } else {
+                console.warn('Incorrest format:', data);
+            }
+        } catch (error) {
+            console.error('Mistake in parsing', error);
+        }
     }
 }

@@ -1,0 +1,71 @@
+import './header.css';
+import { WSClient } from '../index';
+import { router } from '../utils/router';
+
+const cssStyles = {
+    HEADER: 'header',
+    INFO_BUTTON: 'header-info-button',
+    EXIT_BUTTON: 'exit-button',
+    BUTTON: 'btn',
+    USER_INFO: 'user-info',
+    FUN_CHAT_TITLE: 'fun-chat-title',
+};
+
+export default class Header {
+    #element: HTMLElement;
+    #infoButton: HTMLButtonElement;
+    #exitButton: HTMLButtonElement;
+    #funChatTitle: HTMLDivElement;
+    #userInfoWrapper: HTMLElement;
+
+    constructor() {
+        this.#element = document.createElement('div');
+        this.#element.classList.add(cssStyles.HEADER);
+        this.#infoButton = this.createInfoButton();
+        this.#exitButton = this.createExitButton();
+        this.#funChatTitle = this.createFunChatTitle();
+        this.#userInfoWrapper = this.createCurrentUserInfo();
+        this.#element.append(this.#userInfoWrapper, this.#funChatTitle, this.#infoButton, this.#exitButton);
+    }
+
+    public getElement(): HTMLElement {
+        return this.#element;
+    }
+
+    private createInfoButton(): HTMLButtonElement {
+        this.#infoButton = document.createElement('button');
+        this.#infoButton.classList.add(cssStyles.INFO_BUTTON);
+        this.#infoButton.addEventListener('click', () => {
+            router.navigate('#/about');
+        });
+        return this.#infoButton;
+    }
+    private createExitButton(): HTMLButtonElement {
+        this.#exitButton = document.createElement('button');
+        this.#exitButton.classList.add(cssStyles.EXIT_BUTTON);
+        this.#exitButton.addEventListener('click', async () => {
+            await WSClient.disconnect();
+            sessionStorage.removeItem('user');
+            router.navigate('#/login');
+        });
+        return this.#exitButton;
+    }
+
+    private createFunChatTitle(): HTMLDivElement {
+        this.#funChatTitle = document.createElement('div');
+        this.#funChatTitle.classList.add(cssStyles.FUN_CHAT_TITLE);
+        return this.#funChatTitle;
+    }
+
+    private createCurrentUserInfo(): HTMLElement {
+        this.#userInfoWrapper = document.createElement('div');
+        this.#userInfoWrapper.classList.add(cssStyles.USER_INFO);
+        const label = document.createElement('div');
+        label.textContent = 'user:';
+        const userName = document.createElement('div');
+        const data = sessionStorage.getItem('user');
+        userName.textContent = data ? JSON.parse(data).login : 'unknown user';
+        this.#userInfoWrapper.append(label, userName);
+        return this.#userInfoWrapper;
+    }
+}
