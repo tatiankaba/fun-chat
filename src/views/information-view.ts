@@ -18,7 +18,6 @@ export default class InformationView extends View {
         const backButton = document.createElement('button');
         backButton.textContent = 'go back';
         backButton.classList.add(CssClasses.BACK_BUTTON);
-        const authorInfoWrapper = document.createElement('div');
         const authorHitHubLink = document.createElement('a');
         authorHitHubLink.href = 'https://github.com/tatiankaba';
         authorHitHubLink.append('Link to my github');
