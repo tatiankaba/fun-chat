@@ -1,11 +1,12 @@
 import './form.css';
-import { ErrorPayload, PayloadRequest, ServerEventType } from '../types/types';
+import type { ErrorPayload } from '../types/types';
 import saveToSessionStorage from '../utils/save-to-session-store';
 import { router } from '../utils/router';
 import { WSClient } from '../index';
 import generateUUID from '../utils/generate-id';
 import type { AuthorizationResponse, Message } from '../types/types';
 import type { AuthorizationRequest } from '../types/types';
+import { ServerEventType } from '../types/types';
 
 const cssStyles = {
     BUTTON: 'btn',
@@ -89,8 +90,8 @@ export default class Form {
                             saveToSessionStorage(user);
                             router.navigate('#/chat');
                         })
-                        .catch((error: string) => {
-                            this.#errorField.textContent = error;
+                        .catch((error: Message<ErrorPayload>) => {
+                            this.#errorField.textContent = error?.payload?.error || 'Unknown error';
                         });
                 }
             } catch (error) {

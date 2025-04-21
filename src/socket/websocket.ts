@@ -111,12 +111,6 @@ export default class Socket {
 
     public async handleMessage(event: MessageEvent<string>): Promise<void> {
         const data = JSON.parse(event.data);
-
-        if (data.type === ServerEventType.USER_LOGIN && data.payload.user) {
-            ee.emit(ServerEventType.USER_LOGIN, data);
-        }
-        if (data.type === ServerEventType.ERROR && data.payload.error) {
-            ee.emit(ServerEventType.ERROR, data);
-        }
+        ee.emit(data.type, data);
     }
 }
