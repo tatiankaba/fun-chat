@@ -1,5 +1,28 @@
 .header {
     display: flex;
     justify-content: space-around;
-    align-items: baseline;
+    align-items: center;
+    padding: 20px;
+    border: 1px solid black;
+}
+
+.btn {
+    text-transform: uppercase;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.user-info {
+    display: flex;
+    font-size: 20px;
+    gap: 10px;
+}
+
+.user-info:first-child {
+    text-transform: uppercase;
+}
+
+.fun-chat-title {
+    color: red;
+    font-size: 25px;
 }

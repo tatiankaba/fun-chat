@@ -34,7 +34,8 @@ export default class Header {
 
     private createInfoButton(): HTMLButtonElement {
         this.#infoButton = document.createElement('button');
-        this.#infoButton.classList.add(cssStyles.INFO_BUTTON);
+        this.#infoButton.classList.add(cssStyles.INFO_BUTTON, cssStyles.BUTTON);
+        this.#infoButton.textContent = 'ABOUT CHAT';
         this.#infoButton.addEventListener('click', () => {
             router.navigate('#/about');
         });
@@ -42,7 +43,8 @@ export default class Header {
     }
     private createExitButton(): HTMLButtonElement {
         this.#exitButton = document.createElement('button');
-        this.#exitButton.classList.add(cssStyles.EXIT_BUTTON);
+        this.#exitButton.classList.add(cssStyles.EXIT_BUTTON, cssStyles.BUTTON);
+        this.#exitButton.textContent = 'EXIT CHAT';
         this.#exitButton.addEventListener('click', async () => {
             await WSClient.disconnect();
             sessionStorage.removeItem('user');
@@ -54,6 +56,7 @@ export default class Header {
     private createFunChatTitle(): HTMLDivElement {
         this.#funChatTitle = document.createElement('div');
         this.#funChatTitle.classList.add(cssStyles.FUN_CHAT_TITLE);
+        this.#funChatTitle.textContent = 'FUN CHAT';
         return this.#funChatTitle;
     }
 
