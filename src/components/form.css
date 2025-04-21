@@ -36,6 +36,7 @@
     max-width: 300px;
     width: 80%;
     cursor: pointer;
+    border-radius: 10px;
 }
 
 .error-field {

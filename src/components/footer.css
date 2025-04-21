@@ -4,4 +4,11 @@
     align-items: center;
     padding: 20px;
     border: 1px solid black;
+    border-radius: 10px;
+}
+
+.my-github {
+    text-transform: uppercase;
+    text-decoration: none;
+    color: red;
 }

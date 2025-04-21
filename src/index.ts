@@ -5,8 +5,9 @@ import EventTarget from './utils/event-emitter';
 
 router.navigate('#/login');
 
-export const WSClient = new Socket('ws://localhost:4000/');
 export const ee = new EventTarget();
+
+export const WSClient = new Socket('ws://localhost:4000/');
 
 try {
     await WSClient.connect();

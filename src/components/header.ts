@@ -1,6 +1,7 @@
 import './header.css';
-import { WSClient } from '../index';
 import { router } from '../utils/router';
+import { ServerEventType } from '../types/types';
+import { WSClient } from '../index';
 
 const cssStyles = {
     HEADER: 'header',
@@ -46,9 +47,28 @@ export default class Header {
         this.#exitButton.classList.add(cssStyles.EXIT_BUTTON, cssStyles.BUTTON);
         this.#exitButton.textContent = 'EXIT CHAT';
         this.#exitButton.addEventListener('click', async () => {
-            await WSClient.disconnect();
-            sessionStorage.removeItem('user');
-            router.navigate('#/login');
+            const data = sessionStorage.getItem('user');
+            if (data) {
+                const { id, login, password } = JSON.parse(data);
+                const message = {
+                    id,
+                    type: ServerEventType.USER_LOGOUT,
+                    payload: {
+                        user: {
+                            login,
+                            password,
+                        },
+                    },
+                };
+                await WSClient.sendWithResponse(ServerEventType.USER_LOGOUT, message)
+                    .then(() => {
+                        sessionStorage.removeItem('user');
+                        router.navigate('#/login');
+                    })
+                    .catch((error) => {
+                        console.log('failed log out' + error);
+                    });
+            }
         });
         return this.#exitButton;
     }

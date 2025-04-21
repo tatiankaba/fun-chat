@@ -36,7 +36,8 @@ export default class Footer {
     private createMyGithubLink(): HTMLAnchorElement {
         this.#myGitHub = document.createElement('a');
         this.#myGitHub.href = 'https://github.com/tatiankaba';
-        this.#schoolTitle.classList.add(cssStyles.MY_GITHUB);
+        this.#myGitHub.textContent = 'My github account';
+        this.#myGitHub.classList.add(cssStyles.MY_GITHUB);
         return this.#myGitHub;
     }
 

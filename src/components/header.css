@@ -4,12 +4,14 @@
     align-items: center;
     padding: 20px;
     border: 1px solid black;
+    border-radius: 10px;
 }
 
 .btn {
     text-transform: uppercase;
     padding: 5px;
     cursor: pointer;
+    border-radius: 10px;
 }
 
 .user-info {
