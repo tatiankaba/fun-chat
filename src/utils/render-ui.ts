@@ -2,6 +2,7 @@ import InformationView from '../views/information-view';
 import clearWorkSpace from './clear-workspace';
 import AuthorizationView from '../views/authorization-view';
 import ChatView from '../views/chat-view';
+import ErrorPage from '../views/error-page';
 
 export default function render(page: string): void {
     clearWorkSpace();
@@ -19,7 +20,7 @@ export default function render(page: string): void {
             break;
         }
         default: {
-            console.warn(`Нет обработчика для маршрута: ${page}`);
+            new ErrorPage();
             break;
         }
     }

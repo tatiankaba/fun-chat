@@ -8,13 +8,20 @@
 .form-wrapper {
     border: 1px solid black;
     padding: 10px;
+    max-width: 400px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .info-button {
-    width: 73%;
+    width: 80%;
+    max-width: 300px;
     text-transform: uppercase;
     cursor: pointer;
-    margin: 0 auto;
     display: block;
     padding: 5px;
 }

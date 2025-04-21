@@ -1,8 +1,11 @@
-import Socket from '../socket/websocket';
 import './form.css';
-import { ErrorMessage, ErrorPayload, ServerEventType } from '../types/types';
+import { ErrorPayload, PayloadRequest, ServerEventType } from '../types/types';
 import saveToSessionStorage from '../utils/save-to-session-store';
 import { router } from '../utils/router';
+import { WSClient } from '../index';
+import generateUUID from '../utils/generate-id';
+import type { AuthorizationResponse, Message } from '../types/types';
+import type { AuthorizationRequest } from '../types/types';
 
 const cssStyles = {
     BUTTON: 'btn',
@@ -65,29 +68,33 @@ export default class Form {
                 return;
             }
             try {
-                const socket = new Socket();
-                await socket.connect();
-                socket.createUser(this.#login, this.#password);
-                await socket
-                    .waitForMessage()
-                    .then((data) => {
-                        if (data.type === ServerEventType.USER_LOGIN && 'user' in data.payload && data.id !== null) {
-                            const user = {
-                                id: data.id,
-                                login: data.payload.user.login,
-                            };
-
+                const formData = new FormData(this.#form);
+                const login = formData.get('login');
+                const password = formData.get('password');
+                if (typeof login === 'string' && typeof password === 'string') {
+                    const id: string = generateUUID();
+                    const user = { id, login, password };
+                    const message: Message<AuthorizationRequest> = {
+                        id,
+                        type: ServerEventType.USER_LOGIN,
+                        payload: {
+                            user: {
+                                login,
+                                password,
+                            },
+                        },
+                    };
+                    await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message)
+                        .then(() => {
                             saveToSessionStorage(user);
                             router.navigate('#/chat');
-                            console.log('Успешный вход');
-                        }
-                    })
-                    .catch((error) => {
-                        this.#errorField.textContent = error.payload.error;
-                    });
+                        })
+                        .catch((error: string) => {
+                            this.#errorField.textContent = error;
+                        });
+                }
             } catch (error) {
-                this.#errorField.textContent = 'Connection failed';
-                console.log('призошла ошибка' + error);
+                console.log(error);
             }
         });
         this.#loginInput.addEventListener('input', this.isLoginInputCorrect.bind(this));
