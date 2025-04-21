@@ -60,14 +60,20 @@ export default class Header {
                         },
                     },
                 };
-                await WSClient.sendWithResponse(ServerEventType.USER_LOGOUT, message)
-                    .then(() => {
-                        sessionStorage.removeItem('user');
-                        router.navigate('#/login');
-                    })
-                    .catch((error) => {
-                        console.log('failed log out' + error);
-                    });
+                try {
+                    await WSClient.sendWithResponse(ServerEventType.USER_LOGOUT, message)
+                        .then(() => {
+                            sessionStorage.removeItem('user');
+                            router.navigate('#/login');
+                        })
+                        .catch((error) => {
+                            console.log('failed log out' + error);
+                        });
+                } catch (error) {
+                    if (error instanceof Error) {
+                        console.log('unknown error happened while log out' + error.message);
+                    }
+                }
             }
         });
         return this.#exitButton;
