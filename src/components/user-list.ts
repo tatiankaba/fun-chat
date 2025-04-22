@@ -59,11 +59,13 @@ export default class UserList {
             const response = await WSClient.sendWithResponse<UsersResponse>(type, message);
             console.log(response);
             this.#users.push(...response.users);
-        } catch (error: any) {
-            console.error(`Error getting users [${type}]:`, error);
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                console.error(`Error getting users [${type}]:`, error);
+            }
         }
     }
-    private async uploadUsersList() {
+    private async uploadUsersList(): Promise<void> {
         await this.getUsersByType(ServerEventType.USER_ACTIVE);
         await this.getUsersByType(ServerEventType.USER_INACTIVE);
         this.createUsersList(this.#users);
@@ -85,7 +87,7 @@ export default class UserList {
         });
     }
 
-    private cleanUsersList() {
+    private cleanUsersList(): void {
         while (this.#usersList.firstChild) {
             this.#usersList.firstChild.remove();
         }
