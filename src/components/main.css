@@ -1,0 +1,7 @@
+.main {
+    width: 100%;
+    display: flex;
+    column-gap: 10px;
+    height: 70%;
+    align-items: stretch;
+}

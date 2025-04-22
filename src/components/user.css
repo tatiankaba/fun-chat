@@ -1,0 +1,15 @@
+.message-counter {
+    border-radius: 50%;
+    border: 1px solid green;
+    width: 10px;
+    height: 10px;
+    opacity: 1;
+}
+
+.user-block {
+    display: flex;
+    padding: 5px;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+}
