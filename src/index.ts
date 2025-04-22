@@ -1,13 +1,11 @@
 import { router } from './utils/router';
 import './normalize.css';
-import Socket from './socket/websocket';
 import EventTarget from './utils/event-emitter';
+import WSClient from './socket/websocket';
 
 router.navigate('#/login');
 
 export const ee = new EventTarget();
-
-export const WSClient = new Socket('ws://localhost:4000/');
 
 try {
     await WSClient.connect();

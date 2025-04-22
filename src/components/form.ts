@@ -2,7 +2,7 @@ import './form.css';
 import type { ErrorPayload } from '../types/types';
 import saveToSessionStorage from '../utils/save-to-session-store';
 import { router } from '../utils/router';
-import { WSClient } from '../index';
+import WSClient from '../socket/websocket';
 import generateUUID from '../utils/generate-id';
 import type { AuthorizationResponse, Message } from '../types/types';
 import type { AuthorizationRequest } from '../types/types';
@@ -86,7 +86,8 @@ export default class Form {
                         },
                     };
                     await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message)
-                        .then(() => {
+                        .then((data) => {
+                            console.log('user is authorized' + JSON.stringify(data));
                             saveToSessionStorage(user);
                             router.navigate('#/chat');
                         })

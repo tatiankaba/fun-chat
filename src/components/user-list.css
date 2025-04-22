@@ -3,6 +3,8 @@
     border: 1px solid black;
     border-radius: 10px;
     padding: 10px;
+    display: flex;
+    flex-direction: column;
 }
 
 .search-input {
@@ -10,4 +12,26 @@
     outline: none;
     display: block;
     cursor: pointer;
+    height: 5%;
+}
+
+.users-list {
+    display: flex;
+    padding: 5px;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    overflow-y: scroll;
+    height: 90%;
+    scrollbar-width: 5px;
+}
+
+.users-list::-webkit-scrollbar {
+    background-color: lightgrey;
+    width: 5px;
+}
+
+.users-list::-webkit-scrollbar-thumb {
+    background: darkgray;
+    border-radius: 5px;
 }

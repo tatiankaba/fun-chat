@@ -4,7 +4,7 @@ import type { PayloadRequest } from '../types/types';
 import delay from '../utils/delay';
 import { ee } from '../index';
 
-export default class Socket {
+class Socket {
     private socket: WebSocket | null = null;
     private url: string;
     private attempt: number;
@@ -121,3 +121,6 @@ export default class Socket {
         }
     }
 }
+
+const WSClient = new Socket('ws://localhost:4000/');
+export default WSClient;

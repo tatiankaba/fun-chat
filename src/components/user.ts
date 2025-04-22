@@ -1,4 +1,4 @@
-import type { AuthorizationResponse } from '../types/types';
+import type { UserType, MessageResponse } from '../types/types';
 import './user.css';
 
 const cssStyles = {
@@ -11,10 +11,12 @@ export default class User {
     #isLogined: boolean;
     #element: HTMLLIElement;
     #unwrittenMessageCounter: HTMLElement;
+    #messages: MessageResponse[] | [];
 
-    constructor(user: AuthorizationResponse) {
-        this.#login = user.user.login;
-        this.#isLogined = user.user.isLogined;
+    constructor(user: UserType, messages: MessageResponse[] | []) {
+        this.#messages = messages;
+        this.#login = user.login;
+        this.#isLogined = user.isLogined;
         const loginNameWrapper = document.createElement('div');
         loginNameWrapper.textContent = this.#login;
         this.#element = document.createElement('li');
@@ -25,6 +27,10 @@ export default class User {
         this.#element.addEventListener('click', () => {
             console.log('user clicked');
         });
+    }
+
+    public getMessages(): MessageResponse[] | [] {
+        return this.#messages;
     }
 
     public getElement(): HTMLElement {

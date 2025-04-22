@@ -37,8 +37,13 @@ export type AuthorizationResponse = {
     };
 };
 
+export type UserType = {
+    login: string;
+    isLogined: boolean;
+};
+
 export type UsersResponse = {
-    users: string[];
+    users: UserType[];
 };
 
 export type MessageRequest = {

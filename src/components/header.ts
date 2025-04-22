@@ -1,7 +1,7 @@
 import './header.css';
 import { router } from '../utils/router';
 import { ServerEventType } from '../types/types';
-import { WSClient } from '../index';
+import WSClient from '../socket/websocket';
 
 const cssStyles = {
     HEADER: 'header',
@@ -61,14 +61,9 @@ export default class Header {
                     },
                 };
                 try {
-                    await WSClient.sendWithResponse(ServerEventType.USER_LOGOUT, message)
-                        .then(() => {
-                            sessionStorage.removeItem('user');
-                            router.navigate('#/login');
-                        })
-                        .catch((error) => {
-                            console.log('failed log out' + error);
-                        });
+                    WSClient.send(message);
+                    sessionStorage.removeItem('user');
+                    router.navigate('#/login');
                 } catch (error) {
                     if (error instanceof Error) {
                         console.log('unknown error happened while log out' + error.message);
