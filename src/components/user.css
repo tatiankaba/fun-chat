@@ -14,3 +14,21 @@
     cursor: pointer;
     width: 90%;
 }
+
+.user-block::before {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 5px;
+    background-color: brown;
+    border-radius: 50%;
+}
+
+.user-block.active::before {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: greenyellow;
+}

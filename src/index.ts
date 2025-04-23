@@ -11,8 +11,8 @@ try {
     await WSClient.connect();
 } catch (error: unknown) {
     if (error instanceof Error) {
-        console.error('Сокет не открылся: ' + error.message);
+        console.error('Socket isnt open: ' + error.message);
     } else {
-        console.error('Неизвестная ошибка:', error);
+        console.error('unknown error:', error);
     }
 }

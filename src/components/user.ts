@@ -1,9 +1,11 @@
-import type { UserType, MessageResponse } from '../types/types';
+import { type UserType, type MessageResponse, ServerEventType } from '../types/types';
 import './user.css';
+import { ee } from '../index';
 
 const cssStyles = {
     MESSAGE_COUNTER: 'message-counter',
     USER_BLOCK: 'user-block',
+    USER_ACTIVE: 'active',
 };
 
 export default class User {
@@ -11,7 +13,7 @@ export default class User {
     #isLogined: boolean;
     #element: HTMLLIElement;
     #unwrittenMessageCounter: HTMLElement;
-    #messages: MessageResponse[] | [];
+    #messages: MessageResponse[];
 
     constructor(user: UserType, messages: MessageResponse[] | []) {
         this.#messages = messages;
@@ -27,13 +29,32 @@ export default class User {
         this.#element.addEventListener('click', () => {
             console.log('user clicked');
         });
+        this.changeActiveStatus();
+        ee.on(ServerEventType.USER_EXTERNAL_LOGOUT, this.setOffline.bind(this));
     }
 
-    public getMessages(): MessageResponse[] | [] {
+    public getMessages(): MessageResponse[] {
         return this.#messages;
     }
 
     public getElement(): HTMLElement {
         return this.#element;
+    }
+
+    public changeActiveStatus(): void {
+        if (this.#isLogined) {
+            this.setOnline();
+        } else {
+            this.setOffline();
+        }
+    }
+
+    private setOnline(): void {
+        this.#element.classList.add(cssStyles.USER_ACTIVE);
+    }
+
+    private setOffline(): void {
+        this.#isLogined = false;
+        this.#element.classList.remove(cssStyles.USER_ACTIVE);
     }
 }
