@@ -12,3 +12,8 @@
     text-decoration: none;
     color: red;
 }
+
+.school-title {
+    max-width: 50px;
+    max-height:50px;
+}

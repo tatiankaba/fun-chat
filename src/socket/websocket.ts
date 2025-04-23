@@ -114,7 +114,7 @@ class Socket {
             if ('type' in data) {
                 ee.emit(data.type, data);
             } else {
-                console.warn('Incorrest format:', data);
+                console.warn('Incorrect format:', data);
             }
         } catch (error) {
             console.error('Mistake in parsing', error);

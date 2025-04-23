@@ -9,34 +9,35 @@ const cssStyles = {
 
 export default class Footer {
     #element: HTMLElement;
-    #schoolTitle: HTMLElement;
+    #schoolLogo: HTMLImageElement;
     #myGitHub: HTMLAnchorElement;
     #year: HTMLElement;
 
     constructor() {
         this.#element = document.createElement('div');
         this.#element.classList.add(cssStyles.FOOTER);
-        this.#schoolTitle = this.createSchoolTitle();
+        this.#schoolLogo = this.createSchoolLogo();
         this.#myGitHub = this.createMyGithubLink();
         this.#year = this.createYearTitle();
-        this.#element.append(this.#schoolTitle, this.#myGitHub, this.#year);
+        this.#element.append(this.#schoolLogo, this.#myGitHub, this.#year);
     }
 
     public getElement(): HTMLElement {
         return this.#element;
     }
 
-    private createSchoolTitle(): HTMLElement {
-        this.#schoolTitle = document.createElement('div');
-        this.#schoolTitle.classList.add(cssStyles.SCHOOL_TITLE);
-        this.#schoolTitle.textContent = 'RSSchool';
-        return this.#schoolTitle;
+    private createSchoolLogo(): HTMLImageElement {
+        this.#schoolLogo = document.createElement('img');
+        this.#schoolLogo.src = '../assets/rss-logo.svg';
+        this.#schoolLogo.classList.add(cssStyles.SCHOOL_TITLE);
+        this.#schoolLogo.textContent = 'RSSchool';
+        return this.#schoolLogo;
     }
 
     private createMyGithubLink(): HTMLAnchorElement {
         this.#myGitHub = document.createElement('a');
         this.#myGitHub.href = 'https://github.com/tatiankaba';
-        this.#myGitHub.textContent = 'My github account';
+        this.#myGitHub.textContent = 'Tatiana Bodrova: my github';
         this.#myGitHub.classList.add(cssStyles.MY_GITHUB);
         return this.#myGitHub;
     }

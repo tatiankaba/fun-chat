@@ -4,7 +4,7 @@ import saveToSessionStorage from '../utils/save-to-session-store';
 import { router } from '../utils/router';
 import WSClient from '../socket/websocket';
 import generateUUID from '../utils/generate-id';
-import type { AuthorizationResponse, Message } from '../types/types';
+import type { Message } from '../types/types';
 import type { AuthorizationRequest } from '../types/types';
 import { ServerEventType } from '../types/types';
 
@@ -91,8 +91,8 @@ export default class Form {
                             saveToSessionStorage(user);
                             router.navigate('#/chat');
                         })
-                        .catch((error: Message<ErrorPayload>) => {
-                            this.#errorField.textContent = error?.payload?.error || 'Unknown error';
+                        .catch((error: string) => {
+                            this.#errorField.textContent = error || 'Unknown error';
                         });
                 }
             } catch (error) {
