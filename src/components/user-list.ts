@@ -25,11 +25,19 @@ export default class UserList {
         this.#usersList.classList.add(cssStyles.USERS_LIST);
         this.#element.classList.add(cssStyles.USERS_WRAPPER);
         this.#element.append(this.#searchInput, this.#usersList);
-        this.uploadUsersList();
+        this.waitForSocketConnection().then(() => {
+            this.uploadUsersList();
+        });
     }
 
     public getElement(): HTMLElement {
         return this.#element;
+    }
+
+    private async waitForSocketConnection(): Promise<void> {
+        while (!WSClient.isConnected()) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
     }
 
     private createSearchInput(): HTMLInputElement {

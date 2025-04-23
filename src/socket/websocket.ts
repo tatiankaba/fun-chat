@@ -24,7 +24,7 @@ class Socket {
                 return;
             } catch {
                 console.warn(`Attempt to connect №${this.attempt} failed`);
-                await delay(1000);
+                await delay(5000);
             }
         }
         throw new Error('Connection failed after 3 attempts');
@@ -67,7 +67,6 @@ class Socket {
                 } catch (error) {
                     if (error instanceof Error) {
                         console.warn(`Reconnect attempt #${attempt} failed` + error.message);
-                        await delay(10000);
                     }
                 }
             }
