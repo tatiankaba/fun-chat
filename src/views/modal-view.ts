@@ -18,7 +18,6 @@ export default class ModalView {
         informationWindow.classList.add(CssStyles.MODAL);
         document.body.classList.add(CssStyles.HIDDEN, CssStyles.BODY);
         this.#modal.append(informationWindow);
-        document.body.append(this.#modal);
     }
 
     public getModalWindow(): HTMLElement {

@@ -10,13 +10,17 @@ class Socket {
     private socket: WebSocket | null = null;
     private url: string;
     private attempt: number;
+    private modal: ModalView;
 
     constructor(url: string) {
         this.url = url;
         this.attempt = 0;
+        this.modal = new ModalView();
     }
 
     public async connect(): Promise<void> {
+        this.disconnect();
+
         if (this.socket && this.isConnected()) return;
         for (this.attempt = 1; this.attempt <= 3; this.attempt++) {
             try {
@@ -57,6 +61,10 @@ class Socket {
         await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message).catch((error: string) => {
             console.log('user cant be connected' + error);
         });
+        if (document.body.contains(this.modal.getModalWindow())) {
+            console.log('contains');
+            this.modal.closeModalWindow();
+        }
     }
 
     private handleError(event: Event): void {
@@ -64,22 +72,23 @@ class Socket {
     }
 
     private async handleClose(event: CloseEvent): Promise<void> {
-        console.log('Connection is closed');
-        console.log('Code:', event.code);
-        console.log('Reason:', event.reason);
-        console.log('The close is clean:', event.wasClean);
+        console.warn('Connection closed', {
+            code: event.code,
+            reason: event.reason,
+            clean: event.wasClean,
+        });
         this.socket = null;
 
-        if (event.code > 1000 && !this.isConnected()) {
-            const modal = new ModalView();
-            modal.getModalWindow();
+        if (event.code === 1006) {
+            document.body.append(this.modal.getModalWindow());
+            return;
+        }
+
+        if (event.code > 1001 && !this.isConnected()) {
+            document.body.append(this.modal.getModalWindow());
             for (let attempt = 1; attempt <= 3; attempt++) {
                 try {
                     await this.connect();
-                    if (this.isConnected()) {
-                        modal.closeModalWindow();
-                        return;
-                    }
                 } catch (error) {
                     if (error instanceof Error) {
                         console.warn(`Reconnect attempt #${attempt} failed` + error.message);
@@ -96,7 +105,7 @@ class Socket {
 
     public async disconnect(): Promise<void> {
         if (this.socket && this.socket.readyState !== WebSocket.CLOSED) {
-            this.socket.close(4000, 'the user logged out');
+            this.socket.close();
         }
     }
 
@@ -111,7 +120,12 @@ class Socket {
         return new Promise((resolve, reject) => {
             const timeout = setTimeout(() => {
                 reject(new Error('Timeout waiting for response'));
-            }, 15000);
+            }, 5000);
+
+            if (!this.isConnected()) {
+                reject(new Error('WebSocket not connected'));
+                return;
+            }
 
             const successHandler = (data: Message<T>): void => {
                 if (data.type === expectedType) {
