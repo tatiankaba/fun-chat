@@ -31,6 +31,7 @@ export default class User {
         });
         this.changeActiveStatus();
         ee.on(ServerEventType.USER_EXTERNAL_LOGOUT, this.setOffline.bind(this));
+        ee.on(ServerEventType.USER_EXTERNAL_LOGIN, this.setOnline.bind(this));
     }
 
     public getMessages(): MessageResponse[] {

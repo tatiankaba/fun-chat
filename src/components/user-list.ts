@@ -31,7 +31,7 @@ export default class UserList {
         waitForSocketConnection().then(() => {
             this.uploadUsersList();
         });
-        ee.on(ServerEventType.USER_LOGIN, this.addNewUserToTheList.bind(this));
+        ee.on(ServerEventType.USER_EXTERNAL_LOGIN, this.addNewUserToTheList.bind(this));
     }
 
     public getElement(): HTMLElement {

@@ -16,6 +16,7 @@ export enum ServerEventType {
     MSG_READ = 'MSG_READ',
     MSG_DELETE = 'MSG_DELETE',
     MSG_EDIT = 'MSG_EDIT',
+    USER_EXTERNAL_LOGIN = 'USER_EXTERNAL_LOGIN',
 }
 
 export type SessionData = {
