@@ -1,6 +1,8 @@
 import { type UserType, type MessageResponse, ServerEventType } from '../types/types';
 import './user.css';
 import ee from '../utils/event-emitter';
+import type { Message } from '../types/types';
+import type { AuthorizationResponse } from '../types/types';
 
 const cssStyles = {
     MESSAGE_COUNTER: 'message-counter',
@@ -29,20 +31,40 @@ export default class User {
         this.#element.addEventListener('click', () => {
             console.log('user clicked');
         });
-        this.changeActiveStatus();
-        ee.on(ServerEventType.USER_EXTERNAL_LOGOUT, this.setOffline.bind(this));
-        ee.on(ServerEventType.USER_EXTERNAL_LOGIN, this.setOnline.bind(this));
+        this.setLoginedStatus();
+        ee.on(ServerEventType.USER_EXTERNAL_LOGOUT, this.changeActiveStatus.bind(this));
+        ee.on(ServerEventType.USER_EXTERNAL_LOGIN, this.changeActiveStatus.bind(this));
     }
 
     public getMessages(): MessageResponse[] {
         return this.#messages;
     }
 
+    public getLogin(): string {
+        return this.#login;
+    }
+
+    public isCurrentUser(login: string): boolean {
+        return this.#login === login;
+    }
+
     public getElement(): HTMLElement {
         return this.#element;
     }
 
-    public changeActiveStatus(): void {
+    public changeActiveStatus(data: Message<AuthorizationResponse>): void {
+        if (!data.payload || !data.payload.user) return;
+        const eventLogin = data.payload.user.login;
+        if (this.isCurrentUser(eventLogin)) {
+            if (data.payload.user.isLogined) {
+                this.setOnline();
+            } else {
+                this.setOffline();
+            }
+        }
+    }
+
+    public setLoginedStatus(): void {
         if (this.#isLogined) {
             this.setOnline();
         } else {
@@ -50,11 +72,12 @@ export default class User {
         }
     }
 
-    private setOnline(): void {
+    public setOnline(): void {
+        this.#isLogined = true;
         this.#element.classList.add(cssStyles.USER_ACTIVE);
     }
 
-    private setOffline(): void {
+    public setOffline(): void {
         this.#isLogined = false;
         this.#element.classList.remove(cssStyles.USER_ACTIVE);
     }

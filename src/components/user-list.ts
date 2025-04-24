@@ -18,10 +18,12 @@ export default class UserList {
     #element: HTMLElement;
     #searchInput: HTMLInputElement;
     #users: UserType[];
+    #userElements: User[];
     #usersList: HTMLUListElement;
 
     constructor() {
         this.#users = [];
+        this.#userElements = [];
         this.#searchInput = this.createSearchInput();
         this.#element = document.createElement('div');
         this.#usersList = document.createElement('ul');
@@ -39,11 +41,17 @@ export default class UserList {
     }
 
     public addNewUserToTheList(newUser: Message<AuthorizationResponse>): void {
+        const existingUser = this.#userElements.find((user) => user.getLogin() === newUser.payload?.user.login);
+        if (existingUser) {
+            return;
+        }
         if (newUser.payload && 'user' in newUser.payload) {
             const {
                 payload: { user },
             } = newUser;
-            this.#usersList.append(new User(user, []).getElement());
+            const userAdd = new User(user, []);
+            this.#userElements.push(userAdd);
+            this.#usersList.append(userAdd.getElement());
         }
     }
 
@@ -98,7 +106,9 @@ export default class UserList {
         }
         const actualUsers = users.filter((user) => user.login !== currentUserLogin);
         actualUsers.forEach((user) => {
-            this.#usersList.append(new User(user, []).getElement());
+            const newUser = new User(user, []);
+            this.#userElements.push(newUser);
+            this.#usersList.append(newUser.getElement());
         });
     }
 
