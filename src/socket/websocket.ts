@@ -17,25 +17,18 @@ class Socket {
     }
 
     public async connect(): Promise<void> {
-        this.disconnect();
-
         if (this.socket && this.isConnected()) return;
-        for (this.attempt = 1; this.attempt <= 3; this.attempt++) {
-            try {
-                this.socket = new WebSocket(this.url);
-                this.setMethodsToSocket();
-                return;
-            } catch {
-                console.warn(`Attempt to connect №${this.attempt} failed`);
-                await delay(5000);
-            }
+
+        this.socket = new WebSocket(this.url);
+
+        if (this.socket) {
+            this.setMethodsToSocket();
+            ModalWindow.closeModalWindow();
         }
-        throw new Error('Connection failed after 3 attempts');
     }
 
     private setMethodsToSocket(): void {
         if (!this.socket) return;
-
         this.socket.onopen = this.handleOpen.bind(this);
         this.socket.onmessage = this.handleMessage.bind(this);
         this.socket.onerror = this.handleError.bind(this);
@@ -43,9 +36,6 @@ class Socket {
     }
 
     private async handleOpen(): Promise<void> {
-        if (document.body.contains(ModalWindow.getModalWindow())) {
-            ModalWindow.getModalWindow().remove();
-        }
         const data = sessionStorage.getItem('user');
         if (!data) return;
         const { id, login, password } = JSON.parse(data);
@@ -76,23 +66,12 @@ class Socket {
         });
         this.socket = null;
 
-        if (event.code === 1006) {
-            document.body.append(ModalWindow.getModalWindow());
-            return;
-        }
-
-        if (event.code > 1001 && !this.isConnected()) {
-            document.body.append(ModalWindow.getModalWindow());
-            for (let attempt = 1; attempt <= 3; attempt++) {
-                try {
-                    await this.connect();
-                } catch (error) {
-                    if (error instanceof Error) {
-                        console.warn(`Reconnect attempt #${attempt} failed` + error.message);
-                    }
-                }
+        if (event.code >= 1000 && !this.isConnected()) {
+            if (!document.body.contains(ModalWindow.getModalWindow())) {
+                document.body.append(ModalWindow.getModalWindow());
             }
-            console.error('Failed to reconnect after 3 attempts');
+            await delay(5000);
+            await this.connect();
         }
     }
 

@@ -1,6 +1,7 @@
 import { router } from './utils/router';
 import './normalize.css';
 import WSClient from './socket/websocket';
+import ModalWindow from './views/modal-view';
 
 router.navigate('#/login');
 
