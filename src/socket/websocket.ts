@@ -45,6 +45,9 @@ class Socket {
     }
 
     private async handleOpen(): Promise<void> {
+        if (document.body.contains(this.modal.getModalWindow())) {
+            this.modal.closeModalWindow();
+        }
         const data = sessionStorage.getItem('user');
         if (!data) return;
         const { id, login, password } = JSON.parse(data);
@@ -61,10 +64,6 @@ class Socket {
         await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message).catch((error: string) => {
             console.log('user cant be connected' + error);
         });
-        if (document.body.contains(this.modal.getModalWindow())) {
-            console.log('contains');
-            this.modal.closeModalWindow();
-        }
     }
 
     private handleError(event: Event): void {

@@ -1,4 +1,5 @@
 import './footer.css';
+import rssLogo from '../assets/rss-logo.svg';
 
 const cssStyles = {
     FOOTER: 'footer',
@@ -28,7 +29,7 @@ export default class Footer {
 
     private createSchoolLogo(): HTMLImageElement {
         this.#schoolLogo = document.createElement('img');
-        this.#schoolLogo.src = '../assets/rss-logo.svg';
+        this.#schoolLogo.src = rssLogo;
         this.#schoolLogo.classList.add(cssStyles.SCHOOL_TITLE);
         this.#schoolLogo.textContent = 'RSSchool';
         return this.#schoolLogo;
