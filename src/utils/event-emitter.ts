@@ -1,6 +1,6 @@
 import type { EventsMap, Callback } from '../types/types';
 
-export default class EventTarget<T extends EventsMap> {
+class EventTarget<T extends EventsMap> {
     private events: {
         [K in keyof T]?: Map<Callback<T>, { once: boolean }>;
     } = {};
@@ -56,3 +56,6 @@ export default class EventTarget<T extends EventsMap> {
         }
     }
 }
+
+const ee = new EventTarget();
+export default ee;

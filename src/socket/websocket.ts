@@ -2,8 +2,9 @@ import type { Message, ErrorPayload, AuthorizationResponse, PayloadResponse, Pay
 import { ServerEventType } from '../types/types';
 import type { PayloadRequest } from '../types/types';
 import delay from '../utils/delay';
-import { ee } from '../index';
 import ModalView from '../views/modal-view';
+import ee from '../utils/event-emitter';
+import type { AuthorizationRequest } from '../types/types';
 
 class Socket {
     private socket: WebSocket | null = null;
@@ -39,8 +40,23 @@ class Socket {
         this.socket.onclose = this.handleClose.bind(this);
     }
 
-    private handleOpen(): void {
-        console.log('connection is opened');
+    private async handleOpen(): Promise<void> {
+        const data = sessionStorage.getItem('user');
+        if (!data) return;
+        const { id, login, password } = JSON.parse(data);
+        const message: Message<AuthorizationRequest> = {
+            id,
+            type: ServerEventType.USER_LOGIN,
+            payload: {
+                user: {
+                    login,
+                    password,
+                },
+            },
+        };
+        await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message).catch((error: string) => {
+            console.log('user cant be connected' + error);
+        });
     }
 
     private handleError(event: Event): void {
@@ -91,7 +107,7 @@ class Socket {
     public async sendWithResponse<T extends PayloadResponse>(
         expectedType: ServerEventType,
         payload: Message<PayloadRequest>
-    ): Promise<T> {
+    ): Promise<Message<T>> {
         return new Promise((resolve, reject) => {
             const timeout = setTimeout(() => {
                 reject(new Error('Timeout waiting for response'));
@@ -103,7 +119,7 @@ class Socket {
                     ee.off(expectedType, successHandler);
                     ee.off(ServerEventType.ERROR, errorHandler);
                     if (data.payload !== null && typeof data.payload === 'object') {
-                        resolve(data.payload);
+                        resolve(data);
                     } else {
                         reject(new Error('Empty response payload'));
                     }

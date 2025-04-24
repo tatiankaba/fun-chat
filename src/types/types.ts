@@ -147,8 +147,8 @@ export type PayloadResponse =
 
 export type Payload = PayloadRequest | PayloadResponse;
 
-export interface Message<Payload> {
+export type Message<Payload> = {
     id: string | null;
     type: ServerEventType;
     payload: Payload | null;
-}
+};

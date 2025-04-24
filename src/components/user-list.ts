@@ -1,8 +1,11 @@
-import type { ErrorPayload } from '../types/types';
+import type { AuthorizationResponse, ErrorPayload } from '../types/types';
 import { type UserType, ServerEventType, type UsersResponse } from '../types/types';
 import './user-list.css';
 import WSClient from '../socket/websocket';
 import User from './user';
+import waitForSocketConnection from '../utils/wait-for-socket-connection';
+import ee from '../utils/event-emitter';
+import type { Message } from '../types/types';
 
 const cssStyles = {
     MESSAGE_COUNTER: 'message-counter',
@@ -25,18 +28,22 @@ export default class UserList {
         this.#usersList.classList.add(cssStyles.USERS_LIST);
         this.#element.classList.add(cssStyles.USERS_WRAPPER);
         this.#element.append(this.#searchInput, this.#usersList);
-        this.waitForSocketConnection().then(() => {
+        waitForSocketConnection().then(() => {
             this.uploadUsersList();
         });
+        ee.on(ServerEventType.USER_LOGIN, this.addNewUserToTheList.bind(this));
     }
 
     public getElement(): HTMLElement {
         return this.#element;
     }
 
-    private async waitForSocketConnection(): Promise<void> {
-        while (!WSClient.isConnected()) {
-            await new Promise((resolve) => setTimeout(resolve, 100));
+    public addNewUserToTheList(newUser: Message<AuthorizationResponse>): void {
+        if (newUser.payload && 'user' in newUser.payload) {
+            const {
+                payload: { user },
+            } = newUser;
+            this.#usersList.append(new User(user, []).getElement());
         }
     }
 
@@ -65,8 +72,8 @@ export default class UserList {
 
         try {
             const response = await WSClient.sendWithResponse<UsersResponse>(type, message);
-            console.log(response);
-            this.#users.push(...response.users);
+            if (!response.payload) return;
+            this.#users.push(...response.payload.users);
         } catch (error: unknown) {
             if (error instanceof Error) {
                 console.error(`Error getting users [${type}]:`, error);

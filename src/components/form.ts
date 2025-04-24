@@ -7,6 +7,7 @@ import generateUUID from '../utils/generate-id';
 import type { Message } from '../types/types';
 import type { AuthorizationRequest } from '../types/types';
 import { ServerEventType } from '../types/types';
+import ee from '../utils/event-emitter';
 
 const cssStyles = {
     BUTTON: 'btn',
@@ -87,7 +88,6 @@ export default class Form {
                     };
                     await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message)
                         .then((data) => {
-                            console.log('user is authorized' + JSON.stringify(data));
                             saveToSessionStorage(user);
                             router.navigate('#/chat');
                         })

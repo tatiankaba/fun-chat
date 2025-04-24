@@ -1,6 +1,6 @@
 import { type UserType, type MessageResponse, ServerEventType } from '../types/types';
 import './user.css';
-import { ee } from '../index';
+import ee from '../utils/event-emitter';
 
 const cssStyles = {
     MESSAGE_COUNTER: 'message-counter',
