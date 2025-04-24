@@ -2,20 +2,18 @@ import type { Message, ErrorPayload, AuthorizationResponse, PayloadResponse, Pay
 import { ServerEventType } from '../types/types';
 import type { PayloadRequest } from '../types/types';
 import delay from '../utils/delay';
-import ModalView from '../views/modal-view';
 import ee from '../utils/event-emitter';
 import type { AuthorizationRequest } from '../types/types';
+import ModalWindow from '../views/modal-view';
 
 class Socket {
     private socket: WebSocket | null = null;
     private url: string;
     private attempt: number;
-    private modal: ModalView;
 
     constructor(url: string) {
         this.url = url;
         this.attempt = 0;
-        this.modal = new ModalView();
     }
 
     public async connect(): Promise<void> {
@@ -45,8 +43,8 @@ class Socket {
     }
 
     private async handleOpen(): Promise<void> {
-        if (document.body.contains(this.modal.getModalWindow())) {
-            this.modal.closeModalWindow();
+        if (document.body.contains(ModalWindow.getModalWindow())) {
+            ModalWindow.getModalWindow().remove();
         }
         const data = sessionStorage.getItem('user');
         if (!data) return;
@@ -79,12 +77,12 @@ class Socket {
         this.socket = null;
 
         if (event.code === 1006) {
-            document.body.append(this.modal.getModalWindow());
+            document.body.append(ModalWindow.getModalWindow());
             return;
         }
 
         if (event.code > 1001 && !this.isConnected()) {
-            document.body.append(this.modal.getModalWindow());
+            document.body.append(ModalWindow.getModalWindow());
             for (let attempt = 1; attempt <= 3; attempt++) {
                 try {
                     await this.connect();

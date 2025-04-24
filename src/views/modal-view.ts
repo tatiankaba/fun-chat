@@ -7,7 +7,7 @@ const CssStyles = {
     MODAL: 'modal',
 };
 
-export default class ModalView {
+class ModalView {
     #modal: HTMLElement;
 
     constructor() {
@@ -29,3 +29,6 @@ export default class ModalView {
         document.body.classList.remove('hidden');
     }
 }
+
+const ModalWindow = new ModalView();
+export default ModalWindow;
