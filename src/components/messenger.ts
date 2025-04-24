@@ -22,9 +22,9 @@ export default class Messenger {
         this.#element.classList.add(cssStyles.MESSENGER);
         this.#messengerHeader = this.createMessengerHeader();
         this.#messengerChat = this.createMessengerChat();
+        this.#textArea = this.createTextArea();
         this.#form = this.createForm();
         this.#submitBtn = this.sendMessageButton();
-        this.#textArea = this.createTextArea();
         this.#form.append(this.#textArea, this.#submitBtn);
         this.#element.append(this.#messengerHeader, this.#messengerChat, this.#form);
     }
@@ -60,6 +60,13 @@ export default class Messenger {
         this.#textArea.placeholder = 'type a message';
         this.#textArea.classList.add(cssStyles.TEXT_AREA);
         this.#textArea.setAttribute('maxlength', '300');
+        this.#textArea.addEventListener('input', () => {
+            if (this.#textArea.value.trim().length > 0) {
+                this.enableSubmitBtn();
+            } else {
+                this.disableSubmitBtn();
+            }
+        });
         this.#textArea.name = 'message';
 
         return this.#textArea;
@@ -68,7 +75,19 @@ export default class Messenger {
     private sendMessageButton(): HTMLButtonElement {
         this.#submitBtn = document.createElement('button');
         this.#submitBtn.textContent = 'send';
+        this.#submitBtn.type = 'submit';
+        if (this.#textArea.value.trim().length === 0) {
+            this.disableSubmitBtn();
+        }
         this.#submitBtn.classList.add(cssStyles.SEND_MESSAGE_BUTTON);
         return this.#submitBtn;
+    }
+
+    private disableSubmitBtn(): void {
+        this.#submitBtn.disabled = true;
+    }
+
+    private enableSubmitBtn(): void {
+        this.#submitBtn.disabled = false;
     }
 }
