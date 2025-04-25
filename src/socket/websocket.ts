@@ -23,7 +23,7 @@ class Socket {
 
         if (this.socket) {
             this.setMethodsToSocket();
-            ModalWindow.closeModalWindow();
+            ModalWindow.removeModalWindowFromDom();
         }
     }
 
@@ -67,8 +67,8 @@ class Socket {
         this.socket = null;
 
         if (event.code >= 1000 && !this.isConnected()) {
-            if (!document.body.contains(ModalWindow.getModalWindow())) {
-                document.body.append(ModalWindow.getModalWindow());
+            if (!document.body.contains(ModalWindow.getModalWindowNode())) {
+                ModalWindow.addModalWindowNode();
             }
             await delay(5000);
             await this.connect();

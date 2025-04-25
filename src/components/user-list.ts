@@ -18,12 +18,12 @@ export default class UserList {
     #element: HTMLElement;
     #searchInput: HTMLInputElement;
     #users: UserType[];
-    #userElements: User[];
+    #usersNodes: User[];
     #usersList: HTMLUListElement;
 
     constructor() {
         this.#users = [];
-        this.#userElements = [];
+        this.#usersNodes = [];
         this.#searchInput = this.createSearchInput();
         this.#element = document.createElement('div');
         this.#usersList = document.createElement('ul');
@@ -41,7 +41,7 @@ export default class UserList {
     }
 
     public addNewUserToTheList(newUser: Message<AuthorizationResponse>): void {
-        const existingUser = this.#userElements.find((user) => user.getLogin() === newUser.payload?.user.login);
+        const existingUser = this.#usersNodes.find((user) => user.getLogin() === newUser.payload?.user.login);
         if (existingUser) {
             return;
         }
@@ -50,7 +50,7 @@ export default class UserList {
                 payload: { user },
             } = newUser;
             const userAdd = new User(user, []);
-            this.#userElements.push(userAdd);
+            this.#usersNodes.push(userAdd);
             this.#usersList.append(userAdd.getElement());
         }
     }
@@ -63,8 +63,12 @@ export default class UserList {
         this.#searchInput.addEventListener('input', () => {
             const value = this.#searchInput.value.trim().toLowerCase();
             const regex = new RegExp(`^${value}`, 'i');
-            const users = this.#users.filter((user) => regex.test(user.login.trim().toLowerCase()));
-            this.createUsersList(users);
+            console.log(this.#usersNodes);
+            const users = this.#usersNodes.filter((user) => regex.test(user.getLogin().trim().toLowerCase()));
+            this.cleanUsersList();
+            users.forEach((user) => {
+                this.#usersList.append(user.getElement());
+            });
         });
         return this.#searchInput;
     }
@@ -107,7 +111,7 @@ export default class UserList {
         const actualUsers = users.filter((user) => user.login !== currentUserLogin);
         actualUsers.forEach((user) => {
             const newUser = new User(user, []);
-            this.#userElements.push(newUser);
+            this.#usersNodes.push(newUser);
             this.#usersList.append(newUser.getElement());
         });
     }

@@ -20,11 +20,15 @@ class ModalView {
         this.#modal.append(informationWindow);
     }
 
-    public getModalWindow(): HTMLElement {
+    public getModalWindowNode(): HTMLElement {
         return this.#modal;
     }
 
-    public closeModalWindow(): void {
+    public addModalWindowNode(): void {
+        document.body.append(this.#modal);
+    }
+
+    public removeModalWindowFromDom(): void {
         this.#modal.remove();
         document.body.classList.remove('hidden');
     }
