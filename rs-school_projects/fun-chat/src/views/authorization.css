@@ -1,0 +1,29 @@
+.authorization-main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.form-wrapper {
+    border: 1px solid black;
+    padding: 10px;
+    max-width: 400px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: 10px;
+}
+
+.info-button {
+    width: 80%;
+    max-width: 300px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: block;
+    padding: 5px;
+    border-radius: 10px;
+}

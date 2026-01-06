@@ -1,0 +1,182 @@
+export type EventsMap = {
+  // ===== AUTH =====
+  [ServerEventType.USER_LOGIN]: Message<AuthorizationResponse>;
+  [ServerEventType.USER_LOGOUT]: Message<null>;
+  [ServerEventType.USER_EXTERNAL_LOGIN]: Message<AuthorizationResponse>;
+  [ServerEventType.USER_EXTERNAL_LOGOUT]: Message<AuthorizationResponse>;
+
+//   ===== USER STATUS =====
+  [ServerEventType.USER_ACTIVE]: Message<UsersResponse>;
+  [ServerEventType.USER_INACTIVE]: Message<UsersResponse>;
+
+  // ===== MESSAGES =====
+  [ServerEventType.MSG_SEND]: Message<MessageResponse>;
+  [ServerEventType.MSG_FROM_USER]: Message<MessageResponse>;
+
+  [ServerEventType.MSG_READ]: Message<MessageReadResponse>;
+  [ServerEventType.MSG_DELETE]: Message<MessageDeleteResponse>;
+  [ServerEventType.MSG_EDIT]: Message<MessageEditResponse>;
+
+
+  // ===== ERRORS =====
+  [ServerEventType.ERROR]: Message<ErrorPayload>;
+
+  // ===== LOCAL UI EVENTS =====
+  [LocalEventTypes.USER_CHAT]: Message<{ login: string }>;
+};
+
+export type Callback<T> = (data: T) => void;
+
+export enum ServerEventType {
+    USER_LOGIN = 'USER_LOGIN',
+    USER_LOGOUT = 'USER_LOGOUT',
+    USER_EXTERNAL_LOGOUT = 'USER_EXTERNAL_LOGOUT',
+    USER_ACTIVE = 'USER_ACTIVE',
+    USER_INACTIVE = 'USER_INACTIVE',
+    MSG_SEND = 'MSG_SEND',
+    ERROR = 'ERROR',
+    MSG_FROM_USER = 'MSG_FROM_USER',
+    MSG_READ = 'MSG_READ',
+    MSG_DELETE = 'MSG_DELETE',
+    MSG_EDIT = 'MSG_EDIT',
+    USER_EXTERNAL_LOGIN = 'USER_EXTERNAL_LOGIN',
+}
+
+export enum LocalEventTypes {
+    USER_CHAT = 'user_chat'
+}
+
+export type SessionData = {
+    id: string;
+    login: string;
+};
+
+export type AuthorizationRequest = {
+    user: {
+        login: string;
+        password: string;
+    };
+};
+
+export type AuthorizationResponse = {
+    user: {
+        login: string;
+        isLogined: boolean;
+    };
+};
+
+export type UserType = {
+    login: string;
+    isLogined: boolean;
+};
+
+export type UsersResponse = {
+    users: UserType[];
+};
+
+export type MessageRequest = {
+    message: {
+        to: string;
+        text: string;
+    };
+};
+
+export type MessageResponse = {
+    message: {
+        id: string;
+        from: string;
+        to: string;
+        text: string;
+        datetime: number;
+        status: {
+            isDelivered: boolean;
+            isReaded: boolean;
+            isEdited: boolean;
+        };
+    };
+};
+
+export type MessagesRequest = {
+    user: {
+        login: string;
+    };
+};
+
+export type MessagesResponse = {
+    messages: [];
+};
+
+export type MessageReadRequest = {
+    message: {
+        id: string;
+    };
+};
+
+export type MessageReadResponse = {
+    message: {
+        id: string;
+        status: {
+            isReaded: boolean;
+        };
+    };
+};
+
+export type MessageDeleteRequest = {
+    message: {
+        id: string;
+    };
+};
+
+export type MessageDeleteResponse = {
+    message: {
+        id: string;
+        status: {
+            isDeleted: boolean;
+        };
+    };
+};
+
+export type MessageEditRequest = {
+    message: {
+        id: string;
+        text: string;
+    };
+};
+
+export type MessageEditResponse = {
+    message: {
+        id: string;
+        text: string;
+        status: {
+            isEdited: boolean;
+        };
+    };
+};
+
+export type ErrorPayload = {
+    error: string;
+};
+
+export type PayloadRequest =
+    | AuthorizationRequest
+    | MessageRequest
+    | MessagesRequest
+    | MessageReadRequest
+    | MessageDeleteRequest
+    | MessageEditRequest;
+
+export type PayloadResponse =
+    | ErrorPayload
+    | MessageEditResponse
+    | MessageDeleteResponse
+    | MessageReadResponse
+    | MessageResponse
+    | UsersResponse;
+
+export type Payload = PayloadRequest | PayloadResponse;
+
+export type Message<Payload> = {
+    id: string | null;
+    type: ServerEventType | LocalEventTypes;
+    payload: Payload | null;
+};

@@ -1,0 +1,154 @@
+import type { Message, ErrorPayload, AuthorizationResponse, PayloadResponse, Payload } from '../types/types';
+import { ServerEventType } from '../types/types';
+import type { PayloadRequest } from '../types/types';
+import delay from '../utils/delay';
+import ee from '../utils/event-emitter';
+import type { AuthorizationRequest } from '../types/types';
+import ModalWindow from '../views/modal-view';
+import { EventsMap } from '../types/types';
+
+class Socket {
+    private socket: WebSocket | null = null;
+    private url: string;
+    private attempt: number;
+
+    constructor(url: string) {
+        this.url = url;
+        this.attempt = 0;
+    }
+
+    public async connect(): Promise<void> {
+        if (this.socket && this.isConnected()) return;
+
+        this.socket = new WebSocket(this.url);
+
+        if (this.socket) {
+            this.setMethodsToSocket();
+            ModalWindow.removeModalWindowFromDom();
+        }
+    }
+
+    private setMethodsToSocket(): void {
+        if (!this.socket) return;
+        this.socket.onopen = this.handleOpen.bind(this);
+        this.socket.onmessage = this.handleMessage.bind(this);
+        this.socket.onerror = this.handleError.bind(this);
+        this.socket.onclose = this.handleClose.bind(this);
+    }
+
+    private async handleOpen(): Promise<void> {
+        const data = sessionStorage.getItem('user');
+        if (!data) return;
+        const { id, login, password } = JSON.parse(data);
+        const message: Message<AuthorizationRequest> = {
+            id,
+            type: ServerEventType.USER_LOGIN,
+            payload: {
+                user: {
+                    login,
+                    password,
+                },
+            },
+        };
+        await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message).catch((error: string) => {
+            console.log('user cant be connected' + error);
+        });
+    }
+
+    private handleError(event: Event): void {
+        console.log(event);
+    }
+
+    private async handleClose(event: CloseEvent): Promise<void> {
+        console.warn('Connection closed', {
+            code: event.code,
+            reason: event.reason,
+            clean: event.wasClean,
+        });
+        this.socket = null;
+
+        if (event.code >= 1000 && !this.isConnected()) {
+            if (!document.body.contains(ModalWindow.getModalWindowNode())) {
+                ModalWindow.addModalWindowNode();
+            }
+            await delay(5000);
+            await this.connect();
+        }
+    }
+
+    public isConnected(): boolean {
+        return this.socket?.readyState === WebSocket.OPEN;
+    }
+
+    public async disconnect(): Promise<void> {
+        if (this.socket && this.socket.readyState !== WebSocket.CLOSED) {
+            this.socket.close();
+        }
+    }
+
+    public send(payload: Message<PayloadRequest>): void {
+        this.socket?.send(JSON.stringify(payload));
+    }
+
+   public async sendWithResponse<
+  K extends keyof EventsMap
+>(
+  expectedType: K,
+  payload: Message<PayloadRequest>
+): Promise<EventsMap[K]> {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      reject(new Error('Timeout waiting for response'));
+    }, 5000);
+
+    if (!this.isConnected()) {
+      reject(new Error('WebSocket not connected'));
+      return;
+    }
+
+    const successHandler = (data: EventsMap[K]): void => {
+      clearTimeout(timeout);
+      ee.off(expectedType, successHandler);
+      ee.off(ServerEventType.ERROR, errorHandler);
+
+      if (data.payload !== null && typeof data.payload === 'object') {
+        resolve(data);
+      } else {
+        reject(new Error('Empty response payload'));
+      }
+    };
+
+    const errorHandler = (data: EventsMap[ServerEventType.ERROR]): void => {
+      clearTimeout(timeout);
+      ee.off(expectedType, successHandler);
+      ee.off(ServerEventType.ERROR, errorHandler);
+
+      if (data.payload !== null && typeof data.payload === 'object') {
+        reject(data.payload.error);
+      } else {
+        reject(new Error('Unknown error'));
+      }
+    };
+
+            ee.on(expectedType, successHandler);
+            ee.on(ServerEventType.ERROR, errorHandler);
+            this.send(payload);
+        });
+    }
+
+    public async handleMessage(event: MessageEvent<string>): Promise<void> {
+        try {
+const data = JSON.parse(event.data) as EventsMap[keyof EventsMap];
+            if ('type' in data) {
+ee.emit(data.type, data);
+            } else {
+                console.warn('Incorrect format:', data);
+            }
+        } catch (error) {
+            console.error('Mistake in parsing', error);
+        }
+    }
+}
+
+const WSClient = new Socket('ws://localhost:4000/');
+export default WSClient;

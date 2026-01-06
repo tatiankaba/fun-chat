@@ -1,0 +1,138 @@
+import { type UserType, ServerEventType, type UsersResponse } from '../types/types';
+import './user-list.css';
+import WSClient from '../socket/websocket';
+import User from './user';
+import waitForSocketConnection from '../utils/wait-for-socket-connection';
+import ee from '../utils/event-emitter';
+import type { Message } from '../types/types';
+import type {AuthorizationResponse} from '../types/types';
+
+
+
+const cssStyles = {
+    MESSAGE_COUNTER: 'message-counter',
+    USERS_WRAPPER: 'user-wrapper',
+    SEARCH_INPUT: 'search-input',
+    USERS_LIST: 'users-list',
+};
+
+export default class UserList {
+    #element: HTMLElement;
+    #searchInput: HTMLInputElement;
+    #usersNodes: User[];
+    #usersList: HTMLUListElement;
+
+    constructor() {
+        this.#usersNodes = [];
+        this.#searchInput = this.createSearchInput();
+        this.#element = document.createElement('div');
+        this.#usersList = document.createElement('ul');
+        this.#usersList.classList.add(cssStyles.USERS_LIST);
+        this.#element.classList.add(cssStyles.USERS_WRAPPER);
+        this.#element.append(this.#searchInput, this.#usersList);
+        waitForSocketConnection().then(() => {
+            this.uploadUsersList();
+        });
+        ee.on(ServerEventType.USER_EXTERNAL_LOGIN, this.handleUser.bind(this));
+        ee.on(ServerEventType.USER_EXTERNAL_LOGOUT, this.changeOnlineStatus.bind(this));
+
+    }
+
+    public getElement(): HTMLElement {
+        return this.#element;
+    }
+
+
+    public handleUser(newUser: Message<AuthorizationResponse>): void {
+
+if (!newUser.payload?.user.login) return;
+
+    const existingUser = this.#usersNodes.find(
+        (user) => user.getLogin() === newUser?.payload?.user.login
+    );
+
+    if (existingUser) {
+  newUser.payload.user.isLogined ? existingUser.setOnline() : existingUser.setOffline();
+  return;
+    }
+    const user = new User(newUser.payload.user, []);
+    this.#usersNodes.unshift(user);
+    this.renderUsers();
+    }
+
+    public changeOnlineStatus(newUser: Message<AuthorizationResponse>) {
+if (!newUser.payload?.user.login) return;
+        const user = this.#usersNodes.find((user) => user.getLogin() === newUser.payload?.user.login);
+        user?.setOffline();
+    }
+
+    private createSearchInput(): HTMLInputElement {
+        this.#searchInput = document.createElement('input');
+        this.#searchInput.type = 'search';
+        this.#searchInput.classList.add(cssStyles.SEARCH_INPUT);
+        this.#searchInput.placeholder = 'Search a user';
+        this.#searchInput.addEventListener('input', () => {
+            const value = this.#searchInput.value.trim().toLowerCase();
+            const regex = new RegExp(`^${value}`, 'i');
+            const users = this.#usersNodes.filter((user) => regex.test(user.getLogin().trim().toLowerCase()));
+            this.renderUsers(users);
+        });
+        return this.#searchInput;
+    }
+
+    private async getUsersByType(
+  type: ServerEventType.USER_ACTIVE | ServerEventType.USER_INACTIVE
+): Promise<void>  {
+        if (!WSClient.isConnected()) return;
+
+        const data = sessionStorage.getItem('user');
+        if (!data) return;
+
+        const id = JSON.parse(data).id;
+        const message = { id, type, payload: null };
+
+        try {
+            const response = await WSClient.sendWithResponse(type, message);
+
+           if (!response.payload) return;
+             this.createUsersList(response.payload.users)
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                console.error(`Error getting users [${type}]:`, error);
+            }
+        }
+    }
+    private async uploadUsersList(): Promise<void> {
+        await this.getUsersByType(ServerEventType.USER_ACTIVE);
+        await this.getUsersByType(ServerEventType.USER_INACTIVE);
+        this.renderUsers();
+    }
+
+    private createUsersList(users: UserType[]): void {
+        if (users.length === 0) {
+            return;
+        }
+        const data = sessionStorage.getItem('user');
+        let currentUserLogin: string;
+        if (data) {
+            currentUserLogin = JSON.parse(data).login;
+        }
+        const actualUsers = users.filter((user) => user.login !== currentUserLogin);
+        actualUsers.forEach((user) => {
+              const exists = this.#usersNodes.some(
+                    (u) => u.getLogin() === user.login
+                );
+
+                if (exists) return;
+            const newUser = new User(user, []);
+            this.#usersNodes.push(newUser);
+        });
+    }
+
+    private renderUsers(users = this.#usersNodes): void {
+    this.#usersList.replaceChildren();
+    users.forEach(user => {
+        this.#usersList.append(user.getElement());
+    });
+}
+}

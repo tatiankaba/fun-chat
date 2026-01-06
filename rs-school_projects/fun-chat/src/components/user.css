@@ -1,0 +1,34 @@
+.message-counter {
+    border-radius: 50%;
+    width: 15px;
+    height: 15px;
+    opacity: 1;
+    border: 1px solid green;
+}
+
+.user-block {
+    display: flex;
+    padding: 5px;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    width: 90%;
+}
+
+.user-block::before {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 5px;
+    background-color: brown;
+    border-radius: 50%;
+}
+
+.user-block.active::before {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: greenyellow;
+}
