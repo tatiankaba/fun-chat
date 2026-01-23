@@ -11,7 +11,7 @@ export type EventsMap = {
 
   // ===== MESSAGES =====
   [ServerEventType.MSG_SEND]: Message<MessageResponse>;
-  [ServerEventType.MSG_FROM_USER]: Message<MessageResponse>;
+  [ServerEventType.MSG_FROM_USER]: Message<MessageHistoryResponse>;
 
   [ServerEventType.MSG_READ]: Message<MessageReadResponse>;
   [ServerEventType.MSG_DELETE]: Message<MessageDeleteResponse>;
@@ -81,8 +81,7 @@ export type MessageRequest = {
     };
 };
 
-export type MessageResponse = {
-    message: {
+export type Msg = {
         id: string;
         from: string;
         to: string;
@@ -94,6 +93,9 @@ export type MessageResponse = {
             isEdited: boolean;
         };
     };
+
+export type MessageResponse = {
+    message: Msg;
 };
 
 export type MessagesRequest = {
@@ -102,8 +104,8 @@ export type MessagesRequest = {
     };
 };
 
-export type MessagesResponse = {
-    messages: [];
+export type MessageHistoryResponse = {
+    messages: Msg[];
 };
 
 export type MessageReadRequest = {
@@ -167,6 +169,7 @@ export type PayloadRequest =
 
 export type PayloadResponse =
     | ErrorPayload
+    |MessageHistoryResponse
     | MessageEditResponse
     | MessageDeleteResponse
     | MessageReadResponse

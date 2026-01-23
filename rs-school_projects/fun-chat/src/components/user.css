@@ -6,7 +6,7 @@
     border: 1px solid green;
 }
 
-.user-block {
+.user-field {
     display: flex;
     padding: 5px;
     justify-content: space-between;
@@ -15,7 +15,7 @@
     width: 90%;
 }
 
-.user-block::before {
+.user-field::before {
     content: '';
     display: block;
     width: 5px;
@@ -24,7 +24,7 @@
     border-radius: 50%;
 }
 
-.user-block.active::before {
+.user-field.online::before {
     content: '';
     display: block;
     width: 5px;

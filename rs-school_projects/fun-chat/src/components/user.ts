@@ -6,25 +6,19 @@ import { LocalEventTypes } from '../types/types';
 
 const cssStyles = {
     MESSAGE_COUNTER: 'message-counter',
-    USER_BLOCK: 'user-block',
-    USER_ACTIVE: 'active',
+    USER_FIELD: 'user-field',
+    USER_ONLINE: 'online',
 };
 
 export default class User {
     #login: string;
     #element: HTMLElement;
-    #messages: MessageResponse[];
 
-    constructor(user: UserType, messages: MessageResponse[] | []) {
-        this.#messages = messages;
+    constructor(user: UserType) {
         this.#login = user.login;
         this.#element = this.createUserFiled();
         this.switchOnlineOffline(user.isLogined);
     
-    }
-
-    public getMessages(): MessageResponse[] {
-        return this.#messages;
     }
 
     public getLogin(): string {
@@ -58,11 +52,11 @@ export default class User {
     }
 
     public setOnline(): void {
-        this.#element.classList.add(cssStyles.USER_ACTIVE);
+        this.#element.classList.add(cssStyles.USER_ONLINE);
     }
 
     public setOffline(): void {
-        this.#element.classList.remove(cssStyles.USER_ACTIVE);
+        this.#element.classList.remove(cssStyles.USER_ONLINE);
     }
 
     private createUserFiled(): HTMLElement {
@@ -72,14 +66,7 @@ export default class User {
         userFiled.dataset.login =  this.getLogin();
         const unwrittenMessageCounter = this.createUnwrittenMessagesCountCircle();
         userFiled.append(loginNameWrapper, unwrittenMessageCounter);
-        userFiled.classList.add(cssStyles.USER_BLOCK);
-        userFiled.addEventListener('click', () => {
-            ee.emit(LocalEventTypes.USER_CHAT, {
-                id: null,
-                type: LocalEventTypes.USER_CHAT,
-                payload: { login: this.#login }
-                })
-        });
+        userFiled.classList.add(cssStyles.USER_FIELD);
         return userFiled;
     }
 

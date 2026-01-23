@@ -1,11 +1,11 @@
-import { type UserType, ServerEventType, type UsersResponse } from '../types/types';
+import { type UserType, ServerEventType, LocalEventTypes, type UsersResponse } from '../types/types';
 import './user-list.css';
 import WSClient from '../socket/websocket';
 import User from './user';
 import waitForSocketConnection from '../utils/wait-for-socket-connection';
 import ee from '../utils/event-emitter';
 import type { Message } from '../types/types';
-import type {AuthorizationResponse} from '../types/types';
+import type { AuthorizationResponse } from '../types/types';
 
 
 
@@ -30,11 +30,14 @@ export default class UserList {
         this.#usersList.classList.add(cssStyles.USERS_LIST);
         this.#element.classList.add(cssStyles.USERS_WRAPPER);
         this.#element.append(this.#searchInput, this.#usersList);
+        console.log('UserList constructor');
         waitForSocketConnection().then(() => {
             this.uploadUsersList();
         });
         ee.on(ServerEventType.USER_EXTERNAL_LOGIN, this.handleUser.bind(this));
         ee.on(ServerEventType.USER_EXTERNAL_LOGOUT, this.changeOnlineStatus.bind(this));
+        this.#usersList.removeEventListener('click', this.openChatWithCHosenUser)
+        this.#usersList.addEventListener('click', this.openChatWithCHosenUser)
 
     }
 
@@ -45,23 +48,23 @@ export default class UserList {
 
     public handleUser(newUser: Message<AuthorizationResponse>): void {
 
-if (!newUser.payload?.user.login) return;
+        if (!newUser.payload?.user.login) return;
 
-    const existingUser = this.#usersNodes.find(
-        (user) => user.getLogin() === newUser?.payload?.user.login
-    );
+        const existingUser = this.#usersNodes.find(
+            (user) => user.getLogin() === newUser?.payload?.user.login
+        );
 
-    if (existingUser) {
-  newUser.payload.user.isLogined ? existingUser.setOnline() : existingUser.setOffline();
-  return;
-    }
-    const user = new User(newUser.payload.user, []);
-    this.#usersNodes.unshift(user);
-    this.renderUsers();
+        if (existingUser) {
+            newUser.payload.user.isLogined ? existingUser.setOnline() : existingUser.setOffline();
+            return;
+        }
+        const user = new User(newUser.payload.user);
+        this.#usersNodes.unshift(user);
+        this.renderUsers();
     }
 
     public changeOnlineStatus(newUser: Message<AuthorizationResponse>) {
-if (!newUser.payload?.user.login) return;
+        if (!newUser.payload?.user.login) return;
         const user = this.#usersNodes.find((user) => user.getLogin() === newUser.payload?.user.login);
         user?.setOffline();
     }
@@ -81,8 +84,8 @@ if (!newUser.payload?.user.login) return;
     }
 
     private async getUsersByType(
-  type: ServerEventType.USER_ACTIVE | ServerEventType.USER_INACTIVE
-): Promise<void>  {
+        type: ServerEventType.USER_ACTIVE | ServerEventType.USER_INACTIVE
+    ): Promise<void> {
         if (!WSClient.isConnected()) return;
 
         const data = sessionStorage.getItem('user');
@@ -94,8 +97,8 @@ if (!newUser.payload?.user.login) return;
         try {
             const response = await WSClient.sendWithResponse(type, message);
 
-           if (!response.payload) return;
-             this.createUsersList(response.payload.users)
+            if (!response.payload) return;
+            this.createUsersList(response.payload.users)
         } catch (error: unknown) {
             if (error instanceof Error) {
                 console.error(`Error getting users [${type}]:`, error);
@@ -119,20 +122,40 @@ if (!newUser.payload?.user.login) return;
         }
         const actualUsers = users.filter((user) => user.login !== currentUserLogin);
         actualUsers.forEach((user) => {
-              const exists = this.#usersNodes.some(
-                    (u) => u.getLogin() === user.login
-                );
+            const exists = this.#usersNodes.some(
+                (u) => u.getLogin() === user.login
+            );
 
-                if (exists) return;
-            const newUser = new User(user, []);
+            if (exists) return;
+            const newUser = new User(user);
             this.#usersNodes.push(newUser);
         });
     }
 
     private renderUsers(users = this.#usersNodes): void {
-    this.#usersList.replaceChildren();
-    users.forEach(user => {
-        this.#usersList.append(user.getElement());
-    });
-}
+        this.#usersList.replaceChildren();
+        users.forEach(user => {
+            this.#usersList.append(user.getElement());
+        });
+ 
+    }
+
+    private openChatWithCHosenUser = (e: Event): void => {
+
+            const target = e.target;
+            if (!(target instanceof HTMLElement)) return;
+            const item =target.closest<HTMLElement>('[data-login]');
+            if(!item) return;
+            if(item.dataset.login) {
+            const data = sessionStorage.getItem('user');
+            if(!data) return;
+            const user = JSON.parse(data);
+
+            ee.emit(LocalEventTypes.USER_CHAT, {
+                id: user.id,
+                type: LocalEventTypes.USER_CHAT,
+                payload: { login: item.dataset.login}
+                })
+            }
+    }
 }
