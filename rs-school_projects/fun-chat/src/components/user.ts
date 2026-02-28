@@ -13,9 +13,11 @@ const cssStyles = {
 export default class User {
     #login: string;
     #element: HTMLElement;
+    #unwrittenMessagesCountCircle: HTMLElement;
 
     constructor(user: UserType) {
         this.#login = user.login;
+        this.#unwrittenMessagesCountCircle = this.createUnwrittenMessagesCountCircle();
         this.#element = this.createUserFiled();
         this.switchOnlineOffline(user.isLogined);
     
@@ -64,15 +66,18 @@ export default class User {
         loginNameWrapper.textContent = this.getLogin();
         const userFiled = document.createElement('li');
         userFiled.dataset.login =  this.getLogin();
-        const unwrittenMessageCounter = this.createUnwrittenMessagesCountCircle();
-        userFiled.append(loginNameWrapper, unwrittenMessageCounter);
+        userFiled.append(loginNameWrapper, this.#unwrittenMessagesCountCircle);
         userFiled.classList.add(cssStyles.USER_FIELD);
         return userFiled;
     }
 
     private createUnwrittenMessagesCountCircle(): HTMLElement {
-        const unwrittenMessagesCountCircle = document.createElement('div');
-        unwrittenMessagesCountCircle.classList.add(cssStyles.MESSAGE_COUNTER);
-        return unwrittenMessagesCountCircle;
+        const unrittenMessagesCountCircle= document.createElement('div');
+        unrittenMessagesCountCircle.classList.add(cssStyles.MESSAGE_COUNTER);
+        return unrittenMessagesCountCircle;
     }
+
+    public setUnwrittenMessagesCount(count: number): void {
+        this.#unwrittenMessagesCountCircle.textContent = count > 0 ? String(count) : '';
+}
 }

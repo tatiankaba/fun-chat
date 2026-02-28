@@ -6,6 +6,7 @@ import waitForSocketConnection from '../utils/wait-for-socket-connection';
 import ee from '../utils/event-emitter';
 import type { Message } from '../types/types';
 import type { AuthorizationResponse } from '../types/types';
+import usersMessages from './user-messages';
 
 
 
@@ -108,7 +109,7 @@ export default class UserList {
     private async uploadUsersList(): Promise<void> {
         await this.getUsersByType(ServerEventType.USER_ACTIVE);
         await this.getUsersByType(ServerEventType.USER_INACTIVE);
-        this.renderUsers();
+        await this.renderUsers();
     }
 
     private createUsersList(users: UserType[]): void {
@@ -132,30 +133,44 @@ export default class UserList {
         });
     }
 
-    private renderUsers(users = this.#usersNodes): void {
+    private async renderUsers(users = this.#usersNodes): Promise<void> {
         this.#usersList.replaceChildren();
-        users.forEach(user => {
-            this.#usersList.append(user.getElement());
-        });
- 
+        const data = sessionStorage.getItem('user');
+        if (!data) return;
+        const user = JSON.parse(data);
+        const id = user.id;
+        for (const interlocultor of users) {
+            const msgs = await usersMessages.getMessageHistoryWithUser(
+                interlocultor.getLogin(),
+                id
+            );
+
+            console.log("сообщения с пользователем ", interlocultor.getLogin(), msgs);
+
+            this.#usersList.append(interlocultor.getElement());
+
+            const count = usersMessages.countUnwrittenMsgs(interlocultor.getLogin());
+            interlocultor.setUnwrittenMessagesCount(count);
+        }
+
     }
 
     private openChatWithCHosenUser = (e: Event): void => {
 
-            const target = e.target;
-            if (!(target instanceof HTMLElement)) return;
-            const item =target.closest<HTMLElement>('[data-login]');
-            if(!item) return;
-            if(item.dataset.login) {
+        const target = e.target;
+        if (!(target instanceof HTMLElement)) return;
+        const item = target.closest<HTMLElement>('[data-login]');
+        if (!item) return;
+        if (item.dataset.login) {
             const data = sessionStorage.getItem('user');
-            if(!data) return;
+            if (!data) return;
             const user = JSON.parse(data);
 
-            ee.emit(LocalEventTypes.USER_CHAT, {
+            ee.emit(LocalEventTypes.USER_CHOOSE_INTERLOCUTOR, {
                 id: user.id,
-                type: LocalEventTypes.USER_CHAT,
-                payload: { login: item.dataset.login}
-                })
-            }
+                type: LocalEventTypes.USER_CHOOSE_INTERLOCUTOR,
+                payload: { login: item.dataset.login }
+            })
+        }
     }
 }

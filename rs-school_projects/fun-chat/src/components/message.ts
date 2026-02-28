@@ -1,4 +1,12 @@
 import { Msg } from "../types/types";
+import "./message.css";
+import LoginForm from "./login-form";
+
+const cssStyles = {
+    MESSAGE: 'message',
+    MESSAGE_FROM_USER: 'message-from-user',
+    MESSAGE_TO_USER: 'message-to-user',
+};
 
 
 export default class Message {
@@ -11,8 +19,10 @@ export default class Message {
          isDelivered: boolean,
          isReaded: boolean,
          isEdited: boolean};
+    #element: HTMLElement;
 
         constructor(msg: Msg) {
+            this.#element = document.createElement('div');
             this.id = msg.id;
             this.from = msg.from;
             this.to = msg.to;
@@ -25,5 +35,19 @@ export default class Message {
         return this.status.isReaded;
     }
 
+    public getElement(): HTMLElement { 
+        this.#element.classList.add(cssStyles.MESSAGE);
+        const currentUserLogin = JSON.parse(sessionStorage.getItem('user') || '{}')?.login;
+        this.#element.classList.add(this.setClassForMessageElement(currentUserLogin ?? ''));
+        this.#element.textContent = this.text;
+        return this.#element;   
+    }
 
+    public setClassForMessageElement(currentUserLogin: string) {
+        if (this.from.toLowerCase() === currentUserLogin.toLowerCase()) {
+            return cssStyles.MESSAGE_FROM_USER;
+        } else {
+            return cssStyles.MESSAGE_TO_USER;
+        }
+    };
 }

@@ -12,30 +12,29 @@ class UsersMessages {
         this.msgCollection = new Map();
     }
 
-    public async getMessageHistoryWithUser(login: string, id: string): Promise<void> {
+    public async getMessageHistoryWithUser(login: string, id: string): Promise<Message[] | []> {
 
-        if (!WSClient.isConnected()) return;
+        if (!WSClient.isConnected()) return [];
 
         const type = ServerEventType.MSG_FROM_USER;
         const message = { id, type, payload: { user: { login } } };
-        console.log('получаем сообщения от юзера', message);
         try {
             const response = await WSClient.sendWithResponse(type, message);
-            if (!response.payload) return;
+            if (!response.payload) return [];
             const messages = response.payload.messages;
-              console.log('получили от юзера', messages);
             this.addMsgHistoryToMsgCollection(login, messages);
         } catch (error: unknown) {
             if (error instanceof Error) {
                 console.error(`Error getting messages [${type}]:`, error);
             }
         }
+        return this.msgCollection.get(login) ?? [];
     }
 
-    public countUnwrittenMsgs(login: String): Number {
+    public countUnwrittenMsgs(login: String): number {
         let counter = 0;
         counter = this.msgCollection.get(login)?.reduce((acc, msg) => {
-            if (msg.getReadedStatus()) acc++;
+            if (!msg.getReadedStatus() && msg.from === login) acc++;
             return acc;
         }, 0) ?? 0;
         return counter;
@@ -61,12 +60,11 @@ class UsersMessages {
     }
 
     private addNewMsgToCollection(login: String, msg: Msg ) {
-        console.log('отправляю сообщение в коллекцию', msg);
         const prevMsgs = this.msgCollection.get(login) ?? [];
         this.msgCollection.set(login, [...prevMsgs, new Message(msg)]);
     }
 
-    private addMsgHistoryToMsgCollection(login: String, messages: Msg[]): void {
+    private addMsgHistoryToMsgCollection(login: string, messages: Msg[]): void {
         const msgs: Message[] = messages.map((msg) => new Message(msg));
         this.msgCollection.set(login, msgs);
     }

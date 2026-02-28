@@ -1,6 +1,6 @@
 import './main.css';
-import UserList from './user-list';
-import Messenger from './messenger';
+import { getUserList } from './user-list-singleton';
+import { getMessenger} from './messenger-singleton';
 
 const cssStyles = {
     MAIN: 'main',
@@ -8,12 +8,10 @@ const cssStyles = {
 
 export default class Main {
     #element: HTMLElement;
-    #userList: UserList;
-    #messenger: Messenger;
+     #userList = getUserList(); 
+    #messenger = getMessenger();
 
     constructor() {
-        this.#messenger = new Messenger();
-        this.#userList = new UserList();
         this.#element = document.createElement('div');
         this.#element.classList.add(cssStyles.MAIN);
         this.#element.append(this.#userList.getElement(), this.#messenger.getElement());

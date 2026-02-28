@@ -1,0 +1,18 @@
+.message {
+    max-width: 80%;
+    border-radius: 10px;
+    padding: 5px;
+    flex-wrap: wrap;
+    word-break: break-word;
+    font-size: 1rem;
+}
+
+.message-from-user {
+    background-color: lightblue;
+    align-self: flex-end;
+}
+
+.message-to-user {
+    background-color: lightgray;
+    align-self: flex-start;
+}

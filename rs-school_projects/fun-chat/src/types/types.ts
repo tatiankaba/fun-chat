@@ -22,7 +22,7 @@ export type EventsMap = {
   [ServerEventType.ERROR]: Message<ErrorPayload>;
 
   // ===== LOCAL UI EVENTS =====
-  [LocalEventTypes.USER_CHAT]: Message<{ login: string }>;
+  [LocalEventTypes.USER_CHOOSE_INTERLOCUTOR]: Message<{ login: string }>;
 };
 
 export type Callback<T> = (data: T) => void;
@@ -43,7 +43,7 @@ export enum ServerEventType {
 }
 
 export enum LocalEventTypes {
-    USER_CHAT = 'user_chat'
+    USER_CHOOSE_INTERLOCUTOR = 'user_choose_interlocutor',
 }
 
 export type SessionData = {

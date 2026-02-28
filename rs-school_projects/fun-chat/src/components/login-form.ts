@@ -1,4 +1,4 @@
-import './form.css';
+import './login-form.css';
 import type { ErrorPayload } from '../types/types';
 import saveToSessionStorage from '../utils/save-to-session-store';
 import { router } from '../utils/router';
@@ -20,7 +20,7 @@ const cssStyles = {
     ERROR_FIELD: 'error-field',
 };
 
-export default class Form {
+export default class LoginForm {
     #form: HTMLFormElement;
     #submitButton: HTMLButtonElement;
     #loginInput: HTMLInputElement;
@@ -69,7 +69,7 @@ export default class Form {
         const passwordLabel = document.createElement('label');
         passwordLabel.textContent = 'password';
         passwordLabel.classList.add(cssStyles.FORM_LABEL);
-        
+
         formGroupLogin.classList.add(cssStyles.FORM_GROUP);
         formGroupPassword.classList.add(cssStyles.FORM_GROUP);
         formGroupLogin.append(loginLabel, this.#loginInput);
@@ -119,6 +119,7 @@ export default class Form {
     public getElement(): HTMLFormElement {
         return this.#form;
     }
+
 
     private isLoginInputCorrect(): boolean {
         if (this.#loginInput.value.length === 0) {

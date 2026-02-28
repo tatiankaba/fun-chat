@@ -1,4 +1,4 @@
-import Form from '../components/form';
+import Form from '../components/login-form';
 import View from '../core/view';
 import './authorization.css';
 import { router } from '../utils/router';

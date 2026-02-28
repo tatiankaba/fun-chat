@@ -21,46 +21,54 @@ export default class Messenger {
     #form: HTMLFormElement;
     #textArea: HTMLTextAreaElement;
     #submitBtn: HTMLButtonElement;
-    #textMsg: string;
-    #currentUserChatLogin: string;
+    #textMsg: string = '';
+    #currentInterlocutorLogin: string | null = null;
 
 
     constructor() {
         this.#element = document.createElement('div');
-        this.#currentUserChatLogin = '';
         this.#element.classList.add(cssStyles.MESSENGER);
         this.#messengerHeader = this.createMessengerHeader();
         this.#messengerChat = this.createChat();
-        this.#textMsg = '';
         this.#textArea = this.createTextArea();
         this.#form = this.createForm();
         this.#submitBtn = this.sendMessageButton();
         this.#form.append(this.#textArea, this.#submitBtn);
         this.#element.append(this.#messengerHeader, this.#messengerChat, this.#form);
-        ee.on(LocalEventTypes.USER_CHAT, (message) => this.uploadMsgs(message))
+        ee.on(LocalEventTypes.USER_CHOOSE_INTERLOCUTOR, (message) => this.setChatWinInterlocutor(message))
     }
 
     public getElement(): HTMLElement {
         return this.#element;
     }
 
-    private async uploadMsgs(message: Message<{ login: string }>) {
-        console.log('upload msgs')
-
+    private async setChatWinInterlocutor(message: Message<{ login: string }>) {
         if (!message.payload) return;
         const login = message.payload.login;
         const id = message.id;
         if (!login || !id) return;
-        const msgs = await usersMessages.getMessageHistoryWithUser(login, id);
-        this.#currentUserChatLogin = login;
+        this.#currentInterlocutorLogin = login;
+        this.#textArea.disabled = false;
+        this.#textArea.value = '';
+        this.#messengerHeader.textContent = `Chat with ${login}`;
         this.cleanChat();
+        await this.renderMessageList(login, id);
+       
+    }
+
+    public async renderMessageList(login: string, id: string) {
+         const msgs = await usersMessages.getMessageHistoryWithUser(login, id);
+        if (msgs.length === 0) {
+            this.#messengerChat.textContent = 'No messages yet...';
+            return;
+        }
+        msgs.forEach((msg) => {
+            this.#messengerChat.appendChild(msg.getElement());
+        });
     }
 
     public cleanChat() {
-        console.log('cleaning...')
-        while (this.#messengerChat.firstChild) {
-            this.#messengerChat.removeChild(this.#messengerChat.firstChild)
-        }
+        this.#messengerChat.replaceChildren();
     }
 
     private createMessengerHeader(): HTMLElement {
@@ -90,6 +98,7 @@ export default class Messenger {
         this.#textArea.placeholder = 'type a message';
         this.#textArea.classList.add(cssStyles.TEXT_AREA);
         this.#textArea.setAttribute('maxlength', '300');
+        this.#textArea.disabled = true;
         this.#textArea.addEventListener('input', () => {
             const text = this.#textArea.value.trim()
             if (text.length > 0) {
@@ -98,6 +107,13 @@ export default class Messenger {
             } else {
                 this.disableSubmitBtn();
                 this.#textMsg = '';
+            }
+
+        });
+        this.#textArea.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                this.#submitBtn.click();
             }
         });
         this.#textArea.name = 'message';
@@ -110,9 +126,11 @@ export default class Messenger {
         this.#submitBtn.textContent = 'send';
         this.#submitBtn.type = 'submit';
         this.#submitBtn.classList.add(cssStyles.SEND_MESSAGE_BUTTON);
-    
+        if (this.#currentInterlocutorLogin === null) {
+            this.disableSubmitBtn();
+        }
         this.#submitBtn.addEventListener('click', async () => {
-            if(this.#textArea.value.trim().length === 0) {
+            if (this.#textArea.value.trim().length === 0) {
                 this.disableSubmitBtn();
             } else {
                 this.enableSubmitBtn();
@@ -121,8 +139,10 @@ export default class Messenger {
             if (!data) return;
             const user = JSON.parse(data);
             if (!user.id) return;
-            const msg = await usersMessages.sendMsg(user.id, this.#currentUserChatLogin, this.#textMsg);
-            console.log(msg);
+            if (this.#currentInterlocutorLogin === null) return;
+            const msg = await usersMessages.sendMsg(user.id, this.#currentInterlocutorLogin, this.#textMsg);
+            this.#textArea.value = '';
+            this.disableSubmitBtn();
 
         })
         return this.#submitBtn;
