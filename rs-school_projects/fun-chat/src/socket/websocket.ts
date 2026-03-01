@@ -1,4 +1,4 @@
-import type { Message, ErrorPayload, AuthorizationResponse, PayloadResponse, Payload } from '../types/types';
+import type { MessageType, ErrorPayload, AuthorizationResponse, PayloadResponse, Payload } from '../types/types';
 import { ServerEventType } from '../types/types';
 import type { PayloadRequest } from '../types/types';
 import delay from '../utils/delay';
@@ -40,7 +40,7 @@ class Socket {
         const data = sessionStorage.getItem('user');
         if (!data) return;
         const { id, login, password } = JSON.parse(data);
-        const message: Message<AuthorizationRequest> = {
+        const message: MessageType<AuthorizationRequest> = {
             id,
             type: ServerEventType.USER_LOGIN,
             payload: {
@@ -86,7 +86,7 @@ class Socket {
         }
     }
 
-    public send(payload: Message<PayloadRequest>): void {
+    public send(payload: MessageType<PayloadRequest>): void {
         this.socket?.send(JSON.stringify(payload));
     }
 
@@ -94,7 +94,7 @@ class Socket {
   K extends keyof EventsMap
 >(
   expectedType: K,
-  payload: Message<PayloadRequest>
+  payload: MessageType<PayloadRequest>
 ): Promise<EventsMap[K]> {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {

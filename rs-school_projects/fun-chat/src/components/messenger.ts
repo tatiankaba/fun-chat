@@ -1,7 +1,9 @@
 import './messenger.css';
 import ee from '../utils/event-emitter';
-import { LocalEventTypes, Message, Payload } from '../types/types';
-import usersMessages from './user-messages';
+import { LocalEventTypes, MessageResponse, MessageType, Payload, ServerEventType, UsersResponse } from '../types/types';
+import usersMessages from '../store/user-messages';
+import Message from './message';
+
 
 
 
@@ -35,14 +37,24 @@ export default class Messenger {
         this.#submitBtn = this.sendMessageButton();
         this.#form.append(this.#textArea, this.#submitBtn);
         this.#element.append(this.#messengerHeader, this.#messengerChat, this.#form);
-        ee.on(LocalEventTypes.USER_CHOOSE_INTERLOCUTOR, (message) => this.setChatWinInterlocutor(message))
+        ee.on(LocalEventTypes.USER_CHOOSE_INTERLOCUTOR, (message) => this.setChatWinInterlocutor(message));
+        ee.on(ServerEventType.MSG_SEND, (response) => this.handleNewMessage(response));
+    }
+
+    private handleNewMessage(response: MessageType<MessageResponse>) {
+        if (!response.payload?.message) return;
+        const msg = new Message(response.payload.message);
+        if (this.#currentInterlocutorLogin === msg.from) {
+            this.#messengerChat.appendChild(msg.getElement());
+        }
+        usersMessages.addReceivedMsgToCollection(msg);
     }
 
     public getElement(): HTMLElement {
         return this.#element;
     }
 
-    private async setChatWinInterlocutor(message: Message<{ login: string }>) {
+    private async setChatWinInterlocutor(message: MessageType<{ login: string }>) {
         if (!message.payload) return;
         const login = message.payload.login;
         const id = message.id;
@@ -57,7 +69,7 @@ export default class Messenger {
     }
 
     public async renderMessageList(login: string, id: string) {
-         const msgs = await usersMessages.getMessageHistoryWithUser(login, id);
+         const msgs = await usersMessages.addMessagesToCollection(login, id);
         if (msgs.length === 0) {
             this.#messengerChat.textContent = 'No messages yet...';
             return;
@@ -140,10 +152,11 @@ export default class Messenger {
             const user = JSON.parse(data);
             if (!user.id) return;
             if (this.#currentInterlocutorLogin === null) return;
-            const msg = await usersMessages.sendMsg(user.id, this.#currentInterlocutorLogin, this.#textMsg);
+            const msg = await usersMessages.addMsgToMsgCollection(user.id, this.#currentInterlocutorLogin, this.#textMsg);
             this.#textArea.value = '';
             this.disableSubmitBtn();
-            await this.renderMessageList(this.#currentInterlocutorLogin, user.id);
+            if (!msg) return;
+             this.#messengerChat.appendChild(msg);
         })
         return this.#submitBtn;
     }

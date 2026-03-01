@@ -1,6 +1,5 @@
 import { Msg } from "../types/types";
 import "./message.css";
-import LoginForm from "./login-form";
 
 const cssStyles = {
     MESSAGE: 'message',

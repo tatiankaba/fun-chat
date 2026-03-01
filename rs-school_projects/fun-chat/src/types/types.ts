@@ -1,28 +1,28 @@
 export type EventsMap = {
   // ===== AUTH =====
-  [ServerEventType.USER_LOGIN]: Message<AuthorizationResponse>;
-  [ServerEventType.USER_LOGOUT]: Message<null>;
-  [ServerEventType.USER_EXTERNAL_LOGIN]: Message<AuthorizationResponse>;
-  [ServerEventType.USER_EXTERNAL_LOGOUT]: Message<AuthorizationResponse>;
+  [ServerEventType.USER_LOGIN]: MessageType<AuthorizationResponse>;
+  [ServerEventType.USER_LOGOUT]: MessageType<null>;
+  [ServerEventType.USER_EXTERNAL_LOGIN]: MessageType<AuthorizationResponse>;
+  [ServerEventType.USER_EXTERNAL_LOGOUT]: MessageType<AuthorizationResponse>;
 
 //   ===== USER STATUS =====
-  [ServerEventType.USER_ACTIVE]: Message<UsersResponse>;
-  [ServerEventType.USER_INACTIVE]: Message<UsersResponse>;
+  [ServerEventType.USER_ACTIVE]: MessageType<UsersResponse>;
+  [ServerEventType.USER_INACTIVE]: MessageType<UsersResponse>;
 
   // ===== MESSAGES =====
-  [ServerEventType.MSG_SEND]: Message<MessageResponse>;
-  [ServerEventType.MSG_FROM_USER]: Message<MessageHistoryResponse>;
+  [ServerEventType.MSG_SEND]: MessageType<MessageResponse>;
+  [ServerEventType.MSG_FROM_USER]: MessageType<MessageHistoryResponse>;
 
-  [ServerEventType.MSG_READ]: Message<MessageReadResponse>;
-  [ServerEventType.MSG_DELETE]: Message<MessageDeleteResponse>;
-  [ServerEventType.MSG_EDIT]: Message<MessageEditResponse>;
+  [ServerEventType.MSG_READ]: MessageType<MessageReadResponse>;
+  [ServerEventType.MSG_DELETE]: MessageType<MessageDeleteResponse>;
+  [ServerEventType.MSG_EDIT]: MessageType<MessageEditResponse>;
 
 
   // ===== ERRORS =====
-  [ServerEventType.ERROR]: Message<ErrorPayload>;
+  [ServerEventType.ERROR]: MessageType<ErrorPayload>;
 
   // ===== LOCAL UI EVENTS =====
-  [LocalEventTypes.USER_CHOOSE_INTERLOCUTOR]: Message<{ login: string }>;
+  [LocalEventTypes.USER_CHOOSE_INTERLOCUTOR]: MessageType<{ login: string }>;
 };
 
 export type Callback<T> = (data: T) => void;
@@ -178,7 +178,7 @@ export type PayloadResponse =
 
 export type Payload = PayloadRequest | PayloadResponse;
 
-export type Message<Payload> = {
+export type MessageType<Payload> = {
     id: string | null;
     type: ServerEventType | LocalEventTypes;
     payload: Payload | null;

@@ -4,7 +4,7 @@ import saveToSessionStorage from '../utils/save-to-session-store';
 import { router } from '../utils/router';
 import WSClient from '../socket/websocket';
 import generateUUID from '../utils/generate-id';
-import type { Message } from '../types/types';
+import type { MessageType } from '../types/types';
 import type { AuthorizationRequest } from '../types/types';
 import { ServerEventType } from '../types/types';
 import ee from '../utils/event-emitter';
@@ -87,7 +87,7 @@ export default class LoginForm {
                 if (typeof login === 'string' && typeof password === 'string') {
                     const id: string = generateUUID();
                     const user = { id, login, password };
-                    const message: Message<AuthorizationRequest> = {
+                    const message: MessageType<AuthorizationRequest> = {
                         id,
                         type: ServerEventType.USER_LOGIN,
                         payload: {

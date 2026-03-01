@@ -4,9 +4,9 @@ import WSClient from '../socket/websocket';
 import User from './user';
 import waitForSocketConnection from '../utils/wait-for-socket-connection';
 import ee from '../utils/event-emitter';
-import type { Message } from '../types/types';
+import type { MessageType } from '../types/types';
 import type { AuthorizationResponse } from '../types/types';
-import usersMessages from './user-messages';
+import usersMessages from '../store/user-messages';
 
 
 
@@ -47,7 +47,7 @@ export default class UserList {
     }
 
 
-    public handleUser(newUser: Message<AuthorizationResponse>): void {
+    public handleUser(newUser: MessageType<AuthorizationResponse>): void {
 
         if (!newUser.payload?.user.login) return;
 
@@ -64,7 +64,7 @@ export default class UserList {
         this.renderUsers();
     }
 
-    public changeOnlineStatus(newUser: Message<AuthorizationResponse>) {
+    public changeOnlineStatus(newUser: MessageType<AuthorizationResponse>) {
         if (!newUser.payload?.user.login) return;
         const user = this.#usersNodes.find((user) => user.getLogin() === newUser.payload?.user.login);
         user?.setOffline();
@@ -140,7 +140,7 @@ export default class UserList {
         const user = JSON.parse(data);
         const id = user.id;
         for (const interlocultor of users) {
-            const msgs = await usersMessages.getMessageHistoryWithUser(
+            const msgs = await usersMessages.addMessagesToCollection(
                 interlocultor.getLogin(),
                 id
             );
