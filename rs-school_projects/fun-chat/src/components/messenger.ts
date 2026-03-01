@@ -143,7 +143,7 @@ export default class Messenger {
             const msg = await usersMessages.sendMsg(user.id, this.#currentInterlocutorLogin, this.#textMsg);
             this.#textArea.value = '';
             this.disableSubmitBtn();
-
+            await this.renderMessageList(this.#currentInterlocutorLogin, user.id);
         })
         return this.#submitBtn;
     }

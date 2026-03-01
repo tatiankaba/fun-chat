@@ -3,7 +3,13 @@
     width: 15px;
     height: 15px;
     opacity: 1;
-    border: 1px solid green;
+    padding: 2px;
+    background-color: blue;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: wheat;
+    font-size: 0.7rem;
 }
 
 .user-field {

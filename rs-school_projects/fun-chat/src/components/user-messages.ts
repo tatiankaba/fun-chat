@@ -6,12 +6,12 @@ import Message from "./message";
 
 
 class UsersMessages {
-    msgCollection: Map<String, Message[]>;
+    msgCollection: Map<string, Message[]>;
 
     constructor() {
         this.msgCollection = new Map();
     }
-
+//use interlocutor's login
     public async getMessageHistoryWithUser(login: string, id: string): Promise<Message[] | []> {
 
         if (!WSClient.isConnected()) return [];
@@ -31,10 +31,10 @@ class UsersMessages {
         return this.msgCollection.get(login) ?? [];
     }
 
-    public countUnwrittenMsgs(login: String): number {
+    public countUnwrittenMsgs(interlocutorLogin: string): number {
         let counter = 0;
-        counter = this.msgCollection.get(login)?.reduce((acc, msg) => {
-            if (!msg.getReadedStatus() && msg.from === login) acc++;
+        counter = this.msgCollection.get(interlocutorLogin)?.reduce((acc, msg) => {
+            if (!msg.getReadedStatus() && msg.from === interlocutorLogin) acc++;
             return acc;
         }, 0) ?? 0;
         return counter;
@@ -59,7 +59,7 @@ class UsersMessages {
         }
     }
 
-    private addNewMsgToCollection(login: String, msg: Msg ) {
+    private addNewMsgToCollection(login: string, msg: Msg ) {
         const prevMsgs = this.msgCollection.get(login) ?? [];
         this.msgCollection.set(login, [...prevMsgs, new Message(msg)]);
     }
