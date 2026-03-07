@@ -12,7 +12,7 @@ export type EventsMap = {
   // ===== MESSAGES =====
   [ServerEventType.MSG_SEND]: MessageType<MessageResponse>;
   [ServerEventType.MSG_FROM_USER]: MessageType<MessageHistoryResponse>;
-
+  [ServerEventType.MSG_COUNT_NOT_READED_FROM_USER]: MessageType<{ count: number }>;
   [ServerEventType.MSG_READ]: MessageType<MessageReadResponse>;
   [ServerEventType.MSG_DELETE]: MessageType<MessageDeleteResponse>;
   [ServerEventType.MSG_EDIT]: MessageType<MessageEditResponse>;
@@ -40,6 +40,7 @@ export enum ServerEventType {
     MSG_DELETE = 'MSG_DELETE',
     MSG_EDIT = 'MSG_EDIT',
     USER_EXTERNAL_LOGIN = 'USER_EXTERNAL_LOGIN',
+    MSG_COUNT_NOT_READED_FROM_USER = "MSG_COUNT_NOT_READED_FROM_USER",
 }
 
 export enum LocalEventTypes {
@@ -174,7 +175,9 @@ export type PayloadResponse =
     | MessageDeleteResponse
     | MessageReadResponse
     | MessageResponse
-    | UsersResponse;
+    | UsersResponse
+    | UserType
+    | { count: number };
 
 export type Payload = PayloadRequest | PayloadResponse;
 

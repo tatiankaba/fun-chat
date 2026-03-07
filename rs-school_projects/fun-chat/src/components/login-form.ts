@@ -1,13 +1,8 @@
 import './login-form.css';
-import type { ErrorPayload } from '../types/types';
 import saveToSessionStorage from '../utils/save-to-session-store';
 import { router } from '../utils/router';
-import WSClient from '../socket/websocket';
 import generateUUID from '../utils/generate-id';
-import type { MessageType } from '../types/types';
-import type { AuthorizationRequest } from '../types/types';
-import { ServerEventType } from '../types/types';
-import ee from '../utils/event-emitter';
+import { loginUser } from '../api/login-api';
 
 const cssStyles = {
     BUTTON: 'btn',
@@ -87,34 +82,29 @@ export default class LoginForm {
                 if (typeof login === 'string' && typeof password === 'string') {
                     const id: string = generateUUID();
                     const user = { id, login, password };
-                    const message: MessageType<AuthorizationRequest> = {
-                        id,
-                        type: ServerEventType.USER_LOGIN,
-                        payload: {
-                            user: {
-                                login,
-                                password,
-                            },
-                        },
-                    };
-                    await WSClient.sendWithResponse(ServerEventType.USER_LOGIN, message)
-                        .then((data) => {
-                            saveToSessionStorage(user);
-                            router.navigate('#/chat');
-                        })
-                        .catch((error: string) => {
-                            this.#errorField.textContent = error || 'Unknown error';
-                        });
+                    
+                    const response = await loginUser(id, login, password);
+                    console.log('Login response:', response);
+                    if (response && 'user' in response ) {
+                        saveToSessionStorage(user);
+                        router.navigate('#/chat');
+                    } 
                 }
-            } catch (error) {
+            } catch (error: string | unknown) {
                 console.log(error);
+                if (typeof error === 'string') {
+                this.#errorField.textContent = error || 'Unknown error';
+
             }
-        });
+
+        }});
+
         this.#loginInput.addEventListener('input', this.isLoginInputCorrect.bind(this));
         this.#passwordInput.addEventListener('input', this.isPasswordInputCorrect.bind(this));
 
         this.#form.addEventListener('focusout', this.cleanErrorField.bind(this));
     }
+
 
     public getElement(): HTMLFormElement {
         return this.#form;

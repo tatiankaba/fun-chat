@@ -1,6 +1,6 @@
 import './messenger.css';
 import ee from '../utils/event-emitter';
-import { LocalEventTypes, MessageResponse, MessageType, Payload, ServerEventType, UsersResponse } from '../types/types';
+import { LocalEventTypes, MessageResponse, MessageType,  ServerEventType } from '../types/types';
 import usersMessages from '../store/user-messages';
 import Message from './message';
 
@@ -25,6 +25,7 @@ export default class Messenger {
     #submitBtn: HTMLButtonElement;
     #textMsg: string = '';
     #currentInterlocutorLogin: string | null = null;
+    #firstMessage: boolean = false;
 
 
     constructor() {
@@ -34,14 +35,14 @@ export default class Messenger {
         this.#messengerChat = this.createChat();
         this.#textArea = this.createTextArea();
         this.#form = this.createForm();
-        this.#submitBtn = this.sendMessageButton();
+        this.#submitBtn = this.createSendMessageButton();
         this.#form.append(this.#textArea, this.#submitBtn);
         this.#element.append(this.#messengerHeader, this.#messengerChat, this.#form);
         ee.on(LocalEventTypes.USER_CHOOSE_INTERLOCUTOR, (message) => this.setChatWinInterlocutor(message));
-        ee.on(ServerEventType.MSG_SEND, (response) => this.handleNewMessage(response));
+        ee.on(ServerEventType.MSG_SEND, (response) => this.handleReceivedMessage(response));
     }
 
-    private handleNewMessage(response: MessageType<MessageResponse>) {
+    private handleReceivedMessage(response: MessageType<MessageResponse>) {
         if (!response.payload?.message) return;
         const msg = new Message(response.payload.message);
         if (this.#currentInterlocutorLogin === msg.from) {
@@ -72,6 +73,7 @@ export default class Messenger {
          const msgs = await usersMessages.addMessagesToCollection(login, id);
         if (msgs.length === 0) {
             this.#messengerChat.textContent = 'No messages yet...';
+            this.#firstMessage = true;
             return;
         }
         msgs.forEach((msg) => {
@@ -133,7 +135,7 @@ export default class Messenger {
         return this.#textArea;
     }
 
-    private sendMessageButton(): HTMLButtonElement {
+    private createSendMessageButton(): HTMLButtonElement {
         this.#submitBtn = document.createElement('button');
         this.#submitBtn.textContent = 'send';
         this.#submitBtn.type = 'submit';
@@ -142,6 +144,12 @@ export default class Messenger {
             this.disableSubmitBtn();
         }
         this.#submitBtn.addEventListener('click', async () => {
+            await this.sendMessage();
+        });
+        return this.#submitBtn;
+    }
+
+    private async sendMessage() {
             if (this.#textArea.value.trim().length === 0) {
                 this.disableSubmitBtn();
             } else {
@@ -156,10 +164,12 @@ export default class Messenger {
             this.#textArea.value = '';
             this.disableSubmitBtn();
             if (!msg) return;
+            if (this.#firstMessage) {
+                this.#messengerChat.textContent = '';
+                this.#firstMessage = false;
+            }
              this.#messengerChat.appendChild(msg);
-        })
-        return this.#submitBtn;
-    }
+    };
 
     private disableSubmitBtn(): void {
         this.#submitBtn.disabled = true;

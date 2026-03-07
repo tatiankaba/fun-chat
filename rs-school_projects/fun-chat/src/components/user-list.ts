@@ -7,6 +7,7 @@ import ee from '../utils/event-emitter';
 import type { MessageType } from '../types/types';
 import type { AuthorizationResponse } from '../types/types';
 import usersMessages from '../store/user-messages';
+import { countUnreadMessages } from '../api/messages-api';
 
 
 
@@ -149,7 +150,8 @@ export default class UserList {
 
             this.#usersList.append(interlocultor.getElement());
 
-            const count = usersMessages.countUnwrittenMsgs(interlocultor.getLogin());
+            const count = await countUnreadMessages(id, interlocultor.getLogin());
+            console.log(`Количество непрочитанных сообщений от ${interlocultor.getLogin()}:`, count, id);
             interlocultor.setUnwrittenMessagesCount(count);
         }
 

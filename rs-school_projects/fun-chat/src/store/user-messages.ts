@@ -18,15 +18,7 @@ class UsersMessages {
         return this.msgCollection.get(login) ?? [];
     }
 
-    public countUnwrittenMsgs(interlocutorLogin: string): number {
-        let counter = 0;
-        counter = this.msgCollection.get(interlocutorLogin)?.reduce((acc, msg) => {
-            if (!msg.getReadedStatus() && msg.from === interlocutorLogin) acc++;
-            return acc;
-        }, 0) ?? 0;
-        return counter;
-    }
-
+// объединить addMsgToMsgCollection и addReceivedMsgToCollection в одну функцию, которая будет принимать флаг, откуда пришло сообщение - от пользователя или от сервера, и в зависимости от этого добавлять сообщение в коллекцию и возвращать элемент для рендера, если сообщение от пользователя, или просто добавлять в коллекцию, если от сервера, при этом если сообщение от сервера и чат с отправителем этого сообщения открыт, то помечать это сообщение как прочитанное
     public async addMsgToMsgCollection(id: string, login: string, text: string): Promise<HTMLElement | void> {
         const msg = await sendMsg(id, login, text);
         const prevMsgs = this.msgCollection.get(login) ?? [];
