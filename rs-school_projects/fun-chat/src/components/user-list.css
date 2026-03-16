@@ -21,10 +21,14 @@
     flex-direction: column;
     gap: 5px;
     align-items: center;
-    overflow-y: scroll;
+    overflow: hidden scroll;
     height: 90%;
-    scrollbar-width: 5px;
-    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+
+.active {
+    background-color: lightblue;
+    border-radius: 5px;
 }
 
 .users-list::-webkit-scrollbar {

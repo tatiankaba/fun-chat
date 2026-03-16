@@ -1,6 +1,6 @@
-import type { EventsMap, Callback } from '../types/types';
+import type { EventsMap } from '../types/types';
 
-class EventTarget<T extends Record<string, any>> {
+class EventTarget<T extends Record<string, unknown>> {
   private events: {
     [K in keyof T]?: Set<(data: T[K]) => void>;
   } = {};

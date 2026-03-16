@@ -6,6 +6,16 @@
     border-radius: 10px;
 }
 
+.unread-alert {
+    background-color: red;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 20px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
 .messenger-header {
     height: 10%;
     border-bottom: 1px solid black;

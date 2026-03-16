@@ -21,13 +21,8 @@ export default class LoginForm {
     #loginInput: HTMLInputElement;
     #passwordInput: HTMLInputElement;
     #errorField: HTMLElement;
-    #login: string;
-    #password: string;
 
     constructor() {
-        this.#login = '';
-        this.#password = '';
-
         // create error field
         this.#errorField = document.createElement('div');
         this.#errorField.classList.add(cssStyles.ERROR_FIELD);
@@ -121,7 +116,6 @@ export default class LoginForm {
             return false;
         }
         this.#errorField.textContent = '';
-        this.#login = this.#loginInput.value;
         return true;
     }
 
@@ -143,7 +137,6 @@ export default class LoginForm {
             return false;
         }
         this.#errorField.textContent = '';
-        this.#password = this.#passwordInput.value;
         return true;
     }
 }

@@ -1,4 +1,4 @@
-import type { MessageType, ErrorPayload, AuthorizationResponse, PayloadResponse, Payload } from '../types/types';
+import type { MessageType } from '../types/types';
 import { ServerEventType } from '../types/types';
 import type { PayloadRequest } from '../types/types';
 import delay from '../utils/delay';

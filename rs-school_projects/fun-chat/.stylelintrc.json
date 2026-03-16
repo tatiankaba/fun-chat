@@ -1,0 +1,7 @@
+{
+  "extends": "stylelint-config-standard",
+  "ignoreFiles": ["src/normalize.css"],
+  "rules": {
+    "property-no-unknown": [true, { "ignoreProperties": ["scrollbar-width"] }]
+  }
+}

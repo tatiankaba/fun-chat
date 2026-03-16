@@ -1,4 +1,4 @@
-import { type UserType, ServerEventType, LocalEventTypes, type UsersResponse } from '../types/types';
+import { type UserType, ServerEventType, LocalEventTypes } from '../types/types';
 import './user-list.css';
 import WSClient from '../socket/websocket';
 import User from './user';
@@ -6,7 +6,6 @@ import waitForSocketConnection from '../utils/wait-for-socket-connection';
 import ee from '../utils/event-emitter';
 import type { MessageType } from '../types/types';
 import type { AuthorizationResponse } from '../types/types';
-import usersMessages from '../store/user-messages';
 import { countUnreadMessages } from '../api/messages-api';
 
 
@@ -23,6 +22,7 @@ export default class UserList {
     #searchInput: HTMLInputElement;
     #usersNodes: User[];
     #usersList: HTMLUListElement;
+    #interlocutor: HTMLElement | null = null;
 
     constructor() {
         this.#usersNodes = [];
@@ -57,8 +57,11 @@ export default class UserList {
         );
 
         if (existingUser) {
-            newUser.payload.user.isLogined ? existingUser.setOnline() : existingUser.setOffline();
-            return;
+            if (newUser.payload.user.isLogined) {
+                existingUser.setOnline();
+            } else {
+                existingUser.setOffline();
+            } return;
         }
         const user = new User(newUser.payload.user);
         this.#usersNodes.unshift(user);
@@ -141,17 +144,8 @@ export default class UserList {
         const user = JSON.parse(data);
         const id = user.id;
         for (const interlocultor of users) {
-            const msgs = await usersMessages.addMessagesToCollection(
-                interlocultor.getLogin(),
-                id
-            );
-
-            console.log("сообщения с пользователем ", interlocultor.getLogin(), msgs);
-
             this.#usersList.append(interlocultor.getElement());
-
             const count = await countUnreadMessages(id, interlocultor.getLogin());
-            console.log(`Количество непрочитанных сообщений от ${interlocultor.getLogin()}:`, count, id);
             interlocultor.setUnwrittenMessagesCount(count);
         }
 
@@ -164,6 +158,10 @@ export default class UserList {
         const item = target.closest<HTMLElement>('[data-login]');
         if (!item) return;
         if (item.dataset.login) {
+            if (this.#interlocutor === item) return;
+            this.#interlocutor?.classList.remove('active');
+            this.#interlocutor = item;
+            this.#interlocutor.classList.add('active');
             const data = sessionStorage.getItem('user');
             if (!data) return;
             const user = JSON.parse(data);

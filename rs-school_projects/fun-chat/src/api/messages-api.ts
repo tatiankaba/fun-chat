@@ -42,8 +42,8 @@ export async function sendMsg(userId: string, login: string, text: string): Prom
 export async function countUnreadMessages(userId: string, interlocutorLogin: string): Promise<number> {
     if (!WSClient.isConnected()) return 0;
     console.log(`Requesting unread messages count for interlocutor: ${interlocutorLogin}, user ID: ${userId}`);
-    const type = ServerEventType.MSG_COUNT_NOT_READED_FROM_USER ;
-    const message = { id: userId, type, payload: { user: { login: interlocutorLogin } }};
+    const type = ServerEventType.MSG_COUNT_NOT_READED_FROM_USER;
+    const message = { id: userId, type, payload: { user: { login: interlocutorLogin } } };
     console.log('Sending request for unread messages count:', message);
     try {
         const response = await WSClient.sendWithResponse(type, message);
@@ -58,18 +58,21 @@ export async function countUnreadMessages(userId: string, interlocutorLogin: str
     return 0;
 }
 
-export async function markMessageAsRead(messageId: string, userId: string): Promise<void> {
-    if (!WSClient.isConnected()) return;
+export async function markMessageAsRead(messageId: string, userId: string): Promise<boolean> {
+    if (!WSClient.isConnected()) return false;
 
     const type = ServerEventType.MSG_READ;
     const message = { id: userId, type, payload: { message: { id: messageId } } };
     try {
-        await WSClient.sendWithResponse(type, message);
+        const response = await WSClient.sendWithResponse(type, message);
+        if (!response.payload) return false;
+        return response.payload.message.status.isReaded;
     } catch (error: unknown) {
         if (error instanceof Error) {
             console.error(`Error marking messages as read [${type}]:`, error);
         }
     }
+    return false;
 };
 
 export async function deleteMessage(messageId: string, userId: string): Promise<boolean> {
@@ -78,7 +81,7 @@ export async function deleteMessage(messageId: string, userId: string): Promise<
     const type = ServerEventType.MSG_DELETE;
     const message = { id: userId, type, payload: { message: { id: messageId } } };
     try {
-        const response =await WSClient.sendWithResponse(type, message);
+        const response = await WSClient.sendWithResponse(type, message);
         if (!response.payload) return false;
         return response.payload.message.status.isDeleted;
     } catch (error: unknown) {

@@ -1,11 +1,9 @@
 import './messenger.css';
 import ee from '../utils/event-emitter';
-import { LocalEventTypes, MessageResponse, MessageType,  ServerEventType } from '../types/types';
+import { LocalEventTypes, MessageDeliverResponse, MessageReadResponse, MessageResponse, MessageType, ServerEventType } from '../types/types';
 import usersMessages from '../store/user-messages';
 import Message from './message';
-
-
-
+import { markMessageAsRead } from '../api/messages-api';
 
 const cssStyles = {
     MESSENGER: 'messenger',
@@ -14,6 +12,7 @@ const cssStyles = {
     MESSENGER_FORM: 'messenger-form',
     TEXT_AREA: 'text-area',
     SEND_MESSAGE_BUTTON: 'send-message-button',
+    UNREAD_ALERT: 'unread-alert',
 };
 
 export default class Messenger {
@@ -25,10 +24,12 @@ export default class Messenger {
     #submitBtn: HTMLButtonElement;
     #textMsg: string = '';
     #currentInterlocutorLogin: string | null = null;
-    #firstMessage: boolean = false;
-
+    #firstMessageWithInterlocutor: boolean = false;
+    #setUnreadAlert: boolean = false;
+    #unwrittenMessagesAlert: HTMLElement;
 
     constructor() {
+        this.#unwrittenMessagesAlert = document.createElement('div');
         this.#element = document.createElement('div');
         this.#element.classList.add(cssStyles.MESSENGER);
         this.#messengerHeader = this.createMessengerHeader();
@@ -40,13 +41,35 @@ export default class Messenger {
         this.#element.append(this.#messengerHeader, this.#messengerChat, this.#form);
         ee.on(LocalEventTypes.USER_CHOOSE_INTERLOCUTOR, (message) => this.setChatWinInterlocutor(message));
         ee.on(ServerEventType.MSG_SEND, (response) => this.handleReceivedMessage(response));
+        ee.on(ServerEventType.MSG_READ, (response) => this.handleMessageStatus(response));
+        ee.on(ServerEventType.MSG_DELIVER, (response) => this.handleMessageStatus(response));
     }
 
-    private handleReceivedMessage(response: MessageType<MessageResponse>) {
+    private handleMessageStatus(response: MessageType<MessageReadResponse | MessageDeliverResponse>) {
+        if (!response.payload?.message) return;
+        const messageId = response.payload.message.id;
+        const msg = usersMessages.getMsgById(messageId);
+        if (msg && this.#currentInterlocutorLogin && msg.sender.toLowerCase() !== this.#currentInterlocutorLogin.toLowerCase()) {
+            if ('isReaded' in response.payload.message.status) {
+            msg.statusMessageLabel.textContent = 'read';
+        }
+        if ('isDelivered' in response.payload.message.status) {
+            msg.statusMessageLabel.textContent = 'delivered';
+        }
+        }
+    }
+
+    private async handleReceivedMessage(response: MessageType<MessageResponse>) {
         if (!response.payload?.message) return;
         const msg = new Message(response.payload.message);
         if (this.#currentInterlocutorLogin === msg.from) {
+            if (this.#firstMessageWithInterlocutor) {
+                this.cleanChat();
+                this.#firstMessageWithInterlocutor = false;
+            }
+            await markMessageAsRead(msg.getMessageId(), JSON.parse(sessionStorage.getItem('user') || '{}')?.id);
             this.#messengerChat.appendChild(msg.getElement());
+            if (!this.#setUnreadAlert) this.#messengerChat.scrollTop = this.#messengerChat.scrollHeight;
         }
         usersMessages.addReceivedMsgToCollection(msg);
     }
@@ -56,6 +79,7 @@ export default class Messenger {
     }
 
     private async setChatWinInterlocutor(message: MessageType<{ login: string }>) {
+        this.removeUnreadAlert();
         if (!message.payload) return;
         const login = message.payload.login;
         const id = message.id;
@@ -66,19 +90,33 @@ export default class Messenger {
         this.#messengerHeader.textContent = `Chat with ${login}`;
         this.cleanChat();
         await this.renderMessageList(login, id);
-       
     }
 
     public async renderMessageList(login: string, id: string) {
-         const msgs = await usersMessages.addMessagesToCollection(login, id);
+        this.#setUnreadAlert = false;
+        this.#firstMessageWithInterlocutor = false;
+        this.#unwrittenMessagesAlert.remove();
+        const msgs = await usersMessages.addMessagesToCollection(login, id);
         if (msgs.length === 0) {
             this.#messengerChat.textContent = 'No messages yet...';
-            this.#firstMessage = true;
+            this.#firstMessageWithInterlocutor = true;
             return;
         }
         msgs.forEach((msg) => {
+            if (!msg.status.isReaded && !this.#setUnreadAlert && msg.from === login) {
+                this.#setUnreadAlert = true;
+                this.#unwrittenMessagesAlert.textContent = 'Unwritten messages';
+                this.#unwrittenMessagesAlert.classList.add(cssStyles.UNREAD_ALERT);
+                this.#messengerChat.appendChild(this.#unwrittenMessagesAlert);
+            }
             this.#messengerChat.appendChild(msg.getElement());
         });
+        if (this.#setUnreadAlert) {
+            this.#unwrittenMessagesAlert.scrollIntoView({ behavior: 'smooth' });
+
+        } else {
+            this.#messengerChat.scrollTop = this.#messengerChat.scrollHeight;
+        }
     }
 
     public cleanChat() {
@@ -95,7 +133,24 @@ export default class Messenger {
         this.#messengerChat = document.createElement('div');
         this.#messengerChat.classList.add(cssStyles.MESSENGER_CHAT);
         this.#messengerChat.textContent = 'Choose a user...';
+        this.#messengerChat.addEventListener('wheel', () => {
+            this.handleUserScroll();
+        });
+
+        this.#messengerChat.addEventListener('touchmove', () => {
+            this.handleUserScroll();
+        });
+        this.#messengerChat.addEventListener('click', this.handleUserScroll.bind(this));
         return this.#messengerChat;
+    }
+
+    private async handleUserScroll() {
+        const data = sessionStorage.getItem('user');
+        if (!data) return;
+        const userId = JSON.parse(data).id;
+        if (!userId || !this.#currentInterlocutorLogin) return;
+        await usersMessages.setAllMessagesFromInterlocutorAsRead(userId, this.#currentInterlocutorLogin);
+        this.removeUnreadAlert();
     }
 
     private createForm(): HTMLFormElement {
@@ -150,26 +205,35 @@ export default class Messenger {
     }
 
     private async sendMessage() {
-            if (this.#textArea.value.trim().length === 0) {
-                this.disableSubmitBtn();
-            } else {
-                this.enableSubmitBtn();
-            }
-            const data = sessionStorage.getItem('user');
-            if (!data) return;
-            const user = JSON.parse(data);
-            if (!user.id) return;
-            if (this.#currentInterlocutorLogin === null) return;
-            const msg = await usersMessages.addMsgToMsgCollection(user.id, this.#currentInterlocutorLogin, this.#textMsg);
-            this.#textArea.value = '';
+        if (this.#textArea.value.trim().length === 0) {
             this.disableSubmitBtn();
-            if (!msg) return;
-            if (this.#firstMessage) {
-                this.#messengerChat.textContent = '';
-                this.#firstMessage = false;
-            }
-             this.#messengerChat.appendChild(msg);
+        } else {
+            this.enableSubmitBtn();
+        }
+        const data = sessionStorage.getItem('user');
+        if (!data) return;
+        const user = JSON.parse(data);
+        if (!user.id) return;
+        if (this.#currentInterlocutorLogin === null) return;
+        const msg = await usersMessages.addMsgToMsgCollection(user.id, this.#currentInterlocutorLogin, this.#textMsg);
+        this.#textArea.value = '';
+        this.disableSubmitBtn();
+        if (!msg) return;
+        if (this.#firstMessageWithInterlocutor) {
+            this.#messengerChat.textContent = '';
+            this.#firstMessageWithInterlocutor = false;
+        }
+        this.#messengerChat.appendChild(msg);
+        this.#messengerChat.scrollTop = this.#messengerChat.scrollHeight;
+        usersMessages.setAllMessagesFromInterlocutorAsRead(user.id, this.#currentInterlocutorLogin);
+        this.removeUnreadAlert();
     };
+
+    private removeUnreadAlert() {
+        this.#setUnreadAlert = false;
+        this.#unwrittenMessagesAlert.classList.remove(cssStyles.UNREAD_ALERT);
+        this.#unwrittenMessagesAlert.textContent = '';
+    }
 
     private disableSubmitBtn(): void {
         this.#submitBtn.disabled = true;

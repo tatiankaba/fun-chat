@@ -2,9 +2,13 @@
     max-width: 80%;
     border-radius: 10px;
     padding: 5px;
-    flex-wrap: wrap;
-    word-break: break-word;
+    flex-flow: column wrap;
+    word-break: normal;
+    overflow-wrap: break-word;
     font-size: 1rem;
+    display: flex;
+    position: relative; 
+    z-index: 100;
 }
 
 .message-from-user {
@@ -15,4 +19,37 @@
 .message-to-user {
     background-color: lightgray;
     align-self: flex-start;
+}
+
+.sender-login {
+    font-size: 0.6rem;
+    padding: 2px;
+}
+
+.message-state {
+    display: flex;
+    justify-content: end;
+    gap: 5px;
+    font-size: 0.6rem;
+}
+
+
+.message-menu {
+  display: none; 
+  position: absolute;
+  background: white;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  padding: 4px;
+  z-index: 1000;
+  text-transform: uppercase;
+}
+
+.message-menu .action {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.message-menu .action:hover {
+  background: #eee;
 }
