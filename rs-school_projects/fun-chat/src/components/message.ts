@@ -1,4 +1,5 @@
-import { Msg } from "../types/types";
+import { LocalEventTypes, Msg } from "../types/types";
+import ee from "../utils/event-emitter";
 import "./message.css";
 
 const cssStyles = {
@@ -53,26 +54,62 @@ export default class Message {
         this.#actionsBlock = this.createActionBlock();
         this.#element.append(this.#senderLoginBlock, this.#messageBlock, this.#MessageStateBlock);
         this.#element.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
+this.openContextMenu(e);});
+        ee.on(LocalEventTypes.CLICK_IN_MESSENGER, () => {
+            if (this.#actionsBlock.parentElement) {
+                this.#actionsBlock.parentElement.removeChild(this.#actionsBlock);
+            }
+        });
+        ee.on(LocalEventTypes.OPEN_CONTEXT_MENU, (data) => {
+            if (data.payload?.element !== this.#element) {
+                this.#actionsBlock.style.display = 'none';
+            }
+        });
+    }
+
+    private openContextMenu(e: MouseEvent): void {
+                    e.preventDefault();
             if (this.from.toLowerCase() !== this.getCurrentUserLogin()?.toLowerCase()) return;
+            this.#actionsBlock.style.display = 'none';
             this.#actionsBlock.style.top = `${e.clientY}px`;
             this.#actionsBlock.style.left = `${e.clientX}px`;
             this.#actionsBlock.style.display = 'block';
+            ee.emit(LocalEventTypes.OPEN_CONTEXT_MENU, {
+                id: null,
+                type: LocalEventTypes.OPEN_CONTEXT_MENU,
+                payload: {element: this.#element},
+            });
             document.body.appendChild(this.#actionsBlock);
-                // const event = new CustomEvent('message_right_click', { detail: { messageId: this.id } });
-        });
-    }
+        }
 
     private createEditAction(): HTMLElement {
         const editAction = document.createElement('div');
         editAction.textContent = 'Edit';
         editAction.classList.add(cssStyles.ACTION);
+        editAction.addEventListener('click', () => {
+                    ee.emit(LocalEventTypes.MESSAGE_EDIT_BY_USER, {
+             id: null,
+                type: LocalEventTypes.USER_CHOOSE_INTERLOCUTOR,
+                payload: { id: this.id,
+                    messageForEdit: this.text
+                 },
+        });
+        })
         return editAction;
     }
     private createDeleteAction(): HTMLElement {
         const deleteAction = document.createElement('div');
         deleteAction.textContent = 'Delete';
         deleteAction.classList.add(cssStyles.ACTION);
+        deleteAction.addEventListener('click', () => {
+            ee.emit(LocalEventTypes.MESSAGE_DELETE_BY_USER, {
+                id: null,
+                type: LocalEventTypes.USER_CHOOSE_INTERLOCUTOR,
+                payload: { id: this.id },
+            });
+            this.#actionsBlock.remove();
+        }
+        );
         return deleteAction;
     }
 
@@ -84,13 +121,13 @@ export default class Message {
     }
 
     private getCurrentUserLogin(): string | null {
-       const currentUserLogin = JSON.parse(sessionStorage.getItem('user') || '{}')?.login;
-         return currentUserLogin || null;
+        const currentUserLogin = JSON.parse(sessionStorage.getItem('user') || '{}')?.login;
+        return currentUserLogin || null;
     }
 
     private createDeliveredLabel(): HTMLElement {
         const deliveredLabel = document.createElement('div');
-        if(!this.status.isDelivered && this.to.toLowerCase() === this.getCurrentUserLogin()?.toLowerCase()) {
+        if (!this.status.isDelivered && this.to.toLowerCase() === this.getCurrentUserLogin()?.toLowerCase()) {
             deliveredLabel.textContent = '';
         }
         if (this.status?.isDelivered && this.to.toLowerCase() !== this.getCurrentUserLogin()?.toLowerCase()) {
@@ -128,10 +165,6 @@ export default class Message {
         return senderBlock;
     }
 
-    private convertDateTime(): string {
-        const date = new Date(this.datetime).toLocaleString();
-        return date;
-    }
 
     public getReadedStatus(): boolean {
         return this.status.isReaded;

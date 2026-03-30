@@ -25,6 +25,10 @@ export type EventsMap = {
 
     // ===== LOCAL UI EVENTS =====
     [LocalEventTypes.USER_CHOOSE_INTERLOCUTOR]: MessageType<{ login: string }>;
+    [LocalEventTypes.MESSAGE_DELETE_BY_USER]: MessageType<{ id: string }>;
+    [LocalEventTypes.MESSAGE_EDIT_BY_USER]: MessageType<{ id: string, messageForEdit: string }>;
+    [LocalEventTypes.CLICK_IN_MESSENGER]: MessageType<null>;
+    [LocalEventTypes.OPEN_CONTEXT_MENU]: MessageType<{ element: HTMLElement }>;
 };
 
 export type Callback<T> = (data: T) => void;
@@ -48,6 +52,10 @@ export enum ServerEventType {
 
 export enum LocalEventTypes {
     USER_CHOOSE_INTERLOCUTOR = 'user_choose_interlocutor',
+    MESSAGE_DELETE_BY_USER = 'message_delete_by_user',
+    MESSAGE_EDIT_BY_USER = "message_edit_by_user",
+    CLICK_IN_MESSENGER = 'click_in_messenger',
+    OPEN_CONTEXT_MENU = 'open_context_menu',
 }
 
 export type SessionData = {
@@ -187,7 +195,7 @@ export type PayloadResponse =
     | MessageDeleteResponse
     | MessageReadResponse
     | MessageResponse
-    |MessageDeliverResponse
+    | MessageDeliverResponse
     | UsersResponse
     | UserType
     | { count: number };

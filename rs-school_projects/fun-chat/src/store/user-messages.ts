@@ -1,5 +1,5 @@
 import Message from "../components/message";
-import { getMessageHistoryWithUser, markMessageAsRead, sendMsg } from '../api/messages-api';
+import { getMessageHistoryWithUser, markMessageAsRead, sendMsg, deleteMessage, editMessage } from '../api/messages-api';
 
 
 
@@ -65,6 +65,27 @@ class UsersMessages {
 
     }
 
+    public async deleteMessage(messageId: string, byUser: boolean): Promise<boolean> {
+        const userId = JSON.parse(sessionStorage.getItem('user') || '{}')?.id;
+        if (!userId) return false;
+        if (!byUser) {
+            this.msgsMap.get(messageId)?.el.remove();
+            this.msgsMap.delete(messageId);
+            return true;
+        }
+        try {
+            const result =  await deleteMessage(messageId, userId);
+            if (result) {
+                this.msgsMap.get(messageId)?.el.remove();
+                this.msgsMap.delete(messageId);
+            }
+            return result;
+        } catch (error) {
+            console.error('Error deleting message:', error);
+            return false;
+        }
+    }
+
     public getMsgById(messageId: string): {
         sender: string,
         el: HTMLElement,
@@ -73,6 +94,21 @@ class UsersMessages {
         textBlock: HTMLElement,
     } | undefined {
         return this.msgsMap.get(messageId);
+    }
+
+    public getMessagesCount(): number {
+        return this.msgsMap.size;
+    }
+
+    public async editMessage(messageId: string, newText: string): Promise<boolean> {   
+        const userId = JSON.parse(sessionStorage.getItem('user') || '{}')?.id;
+        if (!userId) return false;
+        await editMessage(messageId, userId, newText);
+        const msg = this.msgsMap.get(messageId);
+        if (!msg) return false;
+        msg.editMessageLabel.textContent = 'edited';
+        msg.textBlock.textContent = newText;
+        return true;
     }
 }
 

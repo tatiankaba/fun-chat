@@ -27,6 +27,8 @@ export default class Messenger {
     #firstMessageWithInterlocutor: boolean = false;
     #setUnreadAlert: boolean = false;
     #unwrittenMessagesAlert: HTMLElement;
+    #editMessageModeFlag: boolean = false;
+    #editingMsgID: string = '';
 
     constructor() {
         this.#unwrittenMessagesAlert = document.createElement('div');
@@ -43,6 +45,42 @@ export default class Messenger {
         ee.on(ServerEventType.MSG_SEND, (response) => this.handleReceivedMessage(response));
         ee.on(ServerEventType.MSG_READ, (response) => this.handleMessageStatus(response));
         ee.on(ServerEventType.MSG_DELIVER, (response) => this.handleMessageStatus(response));
+        ee.on(LocalEventTypes.MESSAGE_DELETE_BY_USER, async (msg) => {
+            if (!msg.payload?.id) return;
+            await this.deleteMessage(msg.payload.id, true);
+        });
+        ee.on(ServerEventType.MSG_DELETE, async (response) => {
+            if (!response.payload?.message) return;
+            const messageId = response.payload.message.id;
+            if (!messageId) return;
+            await this.deleteMessage(messageId, false);
+
+        });
+        ee.on(LocalEventTypes.MESSAGE_EDIT_BY_USER, async (msg) => {
+            this.#editMessageModeFlag = true;
+            this.#textArea.focus();
+            this.#submitBtn.textContent = 'edit';
+            this.#textArea.value = msg.payload?.messageForEdit || '';
+            this.#editingMsgID = msg.payload?.id || '';
+        });
+        ee.on(ServerEventType.MSG_EDIT, async (response) => {
+            if (!response.payload?.message) return;
+            const messageId = response.payload.message.id;
+            const newText = response.payload.message.text;
+            if (!messageId || !newText) return;
+            const msg = usersMessages.getMsgById(messageId);
+            if (!msg) return;
+            await usersMessages.editMessage(messageId, newText);
+        });
+    }
+
+    private async deleteMessage(messageId: string, byUser: boolean = true): Promise<void> {
+        console.log('Message ID to delete:', messageId);
+        await usersMessages.deleteMessage(messageId, byUser);
+        if(usersMessages.getMessagesCount() === 0) {
+            this.#messengerChat.textContent = 'No messages yet...';
+            this.#firstMessageWithInterlocutor = true;
+        }
     }
 
     private handleMessageStatus(response: MessageType<MessageReadResponse | MessageDeliverResponse>) {
@@ -51,11 +89,11 @@ export default class Messenger {
         const msg = usersMessages.getMsgById(messageId);
         if (msg && this.#currentInterlocutorLogin && msg.sender.toLowerCase() !== this.#currentInterlocutorLogin.toLowerCase()) {
             if ('isReaded' in response.payload.message.status) {
-            msg.statusMessageLabel.textContent = 'read';
-        }
-        if ('isDelivered' in response.payload.message.status) {
-            msg.statusMessageLabel.textContent = 'delivered';
-        }
+                msg.statusMessageLabel.textContent = 'read';
+            }
+            if ('isDelivered' in response.payload.message.status) {
+                msg.statusMessageLabel.textContent = 'delivered';
+            }
         }
     }
 
@@ -215,6 +253,21 @@ export default class Messenger {
         const user = JSON.parse(data);
         if (!user.id) return;
         if (this.#currentInterlocutorLogin === null) return;
+        if (this.#editMessageModeFlag) {
+            const messageForEdit = await usersMessages.editMessage(this.#editingMsgID, this.#textArea.value);
+            if (messageForEdit) {
+                this.#editMessageModeFlag = false;
+                this.#submitBtn.textContent = 'send';
+                this.#textArea.value = '';
+                this.disableSubmitBtn();
+                this.#editingMsgID = '';
+                return;
+            }
+            else {
+                console.error('Failed to edit message');
+                return;
+            }
+        }
         const msg = await usersMessages.addMsgToMsgCollection(user.id, this.#currentInterlocutorLogin, this.#textMsg);
         this.#textArea.value = '';
         this.disableSubmitBtn();
